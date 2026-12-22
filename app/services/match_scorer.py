@@ -5,6 +5,8 @@ Scores SAM.gov opportunities against a user's company profile on a 0-10 scale.
 import logging
 from dataclasses import dataclass
 
+from app.keywords import keyword_matches
+
 logger = logging.getLogger("tendersentinel.match_scorer")
 
 
@@ -120,7 +122,7 @@ class MatchScorer:
         return round(self.SETASIDE_MAX * 0.4, 1)
 
     def _score_keywords(self, opp: dict, profile: dict) -> float:
-        opp_text = (opp.get("objeto", "") or "").lower()
+        opp_text = opp.get("objeto", "") or ""
         if not opp_text.strip():
             return 0.0
 
@@ -132,7 +134,7 @@ class MatchScorer:
         matched_weight = sum(
             kw.get("weight", 1.0)
             for kw in user_keywords
-            if kw["keyword"].lower() in opp_text
+            if keyword_matches(kw["keyword"], opp_text)
         )
 
         ratio = matched_weight / total_weight if total_weight > 0 else 0

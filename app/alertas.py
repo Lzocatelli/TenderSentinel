@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 
 from app.config import BASE_URL, EMAIL_BANNER, open_for_bids_filter
 from app.database import get_connection, release_connection
+from app.keywords import keyword_patterns
 from app.utils import keyword_limit, format_currency, safe_url
 
 load_dotenv()
@@ -160,16 +161,14 @@ def _build_opportunity_card(agency, title, value, link, score=None):
 
 def find_new_matches(cur, client_id, keywords):
     """Opportunities still open that match the keywords and weren't emailed yet, newest first."""
-    filters = " OR ".join(["l.objeto ILIKE %s"] * len(keywords))
-    params = [f"%{kw}%" for kw in keywords]
     frag, non_competitive = open_for_bids_filter()
     cur.execute(f"""
         SELECT l.id, l.sam_id, l.orgao, l.objeto, l.valor, l.link
         FROM licitacoes l
-        WHERE ({filters}) AND {frag}
+        WHERE l.objeto ~* ANY(%s) AND {frag}
           AND (l.deadline IS NULL OR l.deadline >= CURRENT_DATE)
         ORDER BY l.data_publicacao DESC NULLS LAST, l.id DESC
-    """, params + [non_competitive])
+    """, (keyword_patterns(keywords), non_competitive))
     candidates = cur.fetchall()
     if not candidates:
         return []
