@@ -27,7 +27,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet"/>
 </noscript>
 <style>
-body { font-family: 'Work Sans', sans-serif; }
+body { font-family: 'Inter', sans-serif; }
 .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400; vertical-align: middle; }
 </style>
 </head>
@@ -35,10 +35,10 @@ body { font-family: 'Work Sans', sans-serif; }
 
 <nav class="fixed top-0 w-full z-50 bg-navy/95 backdrop-blur border-b border-white/10">
     <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="/" class="font-headline font-bold text-xl text-white tracking-tight">Tender<span class="text-gold">Sentinel</span></a>
-        <div class="flex items-center gap-5">
+        <a href="/" class="font-headline font-bold text-xl text-white tracking-tight">Tender<span class="text-secondary-fixed-dim">Sentinel</span></a>
+        <div class="flex items-center gap-5 whitespace-nowrap">
             <a href="/dashboard" class="text-sm text-white/70 hover:text-white transition-colors font-label">Dashboard</a>
-            {% if cliente %}<span class="text-white/60 text-sm font-label">{{ cliente.nome }}</span>{% endif %}
+            {% if cliente %}<span class="hidden sm:inline text-white/60 text-sm font-label">{{ cliente.nome }}</span>{% endif %}
             <a href="/logout" class="text-sm text-white/70 hover:text-white transition-colors font-label">Sign out</a>
         </div>
     </div>
@@ -59,7 +59,7 @@ body { font-family: 'Work Sans', sans-serif; }
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
             <!-- Basic -->
-            <div class="bg-white rounded-2xl border {% if cliente.plano == 'basico' %}border-orange-400 ring-2 ring-orange-400/30{% else %}border-slate-200{% endif %} p-7 flex flex-col relative">
+            <div class="bg-white rounded-2xl border {% if cliente.plano == 'basico' %}border-secondary ring-2 ring-secondary/30{% else %}border-slate-200{% endif %} p-7 flex flex-col relative">
                 {% if cliente.plano == 'basico' %}
                 <div class="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span class="bg-secondary text-white text-xs font-label font-bold px-3 py-1 rounded-full">Your plan</span>
@@ -118,36 +118,36 @@ body { font-family: 'Work Sans', sans-serif; }
                 <p class="text-xs text-white/60 font-label mb-5">Full procurement intelligence for serious GovCon competitors</p>
                 <ul class="space-y-3 mb-8 flex-1">
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-gold text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span><strong>20 keywords</strong> monitored daily</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-gold text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span><strong>Full 5-factor match scoring</strong> (NAICS, set-aside, keywords, company size fit, past performance)</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-gold text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span><strong>Auto-classify</strong> opportunities: Go / Consider / Skip</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-gold text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span>Estimated value with <strong>confidence level</strong></span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-gold text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span>Weekly opportunity report</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-gold text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span>Up to <strong>10 past performance</strong> references</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-gold text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span>Company profile with <strong>50 capability keywords</strong></span>
                     </li>
                 </ul>
                 <a href="/subscribe/profissional"
-                    class="block text-center py-3 rounded-xl bg-secondary text-white font-headline font-bold text-sm hover:bg-orange-600 transition-all">
+                    class="block text-center py-3 rounded-xl bg-secondary text-white font-headline font-bold text-sm hover:opacity-90 transition-all">
                     {% if cliente.plano == 'profissional' %}Current plan{% else %}Start Free Trial{% endif %}
                 </a>
             </div>
@@ -200,7 +200,8 @@ body { font-family: 'Work Sans', sans-serif; }
             <div class="px-7 py-5 border-b border-slate-100">
                 <h2 class="font-headline font-bold text-lg text-navy">Feature comparison</h2>
             </div>
-            <table class="w-full text-sm">
+            <div class="relative overflow-x-auto" tabindex="0" role="region" aria-label="Feature comparison">
+            <table class="w-full min-w-[34rem] text-sm">
                 <thead>
                     <tr class="border-b border-slate-100">
                         <th class="text-left px-7 py-3 font-label font-semibold text-slate-500 w-2/5">Feature</th>
@@ -260,6 +261,7 @@ body { font-family: 'Work Sans', sans-serif; }
                     </tr>
                 </tbody>
             </table>
+            </div>
         </div>
 
         <p class="text-center mt-8 text-xs text-slate-500 font-label">

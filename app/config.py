@@ -194,9 +194,9 @@ def open_for_bids_filter():
 # ── Email banner (shared by alertas and relatorio) ───────────────────────────
 
 EMAIL_BANNER = """
-<div style="background:linear-gradient(135deg,#131b2e 0%,#1c2b47 100%);padding:28px 32px;text-align:center;border-radius:12px 12px 0 0">
+<div style="background:linear-gradient(135deg,#14171c 0%,#232933 100%);padding:28px 32px;text-align:center;border-radius:12px 12px 0 0">
     <div style="font-size:28px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif">
-        Tender<span style="color:#fc7218">Sentinel</span>
+        Tender<span style="color:#ffbf73">Sentinel</span>
     </div>
     <div style="font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-top:5px;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif">
         Smart Federal Contract Monitor
