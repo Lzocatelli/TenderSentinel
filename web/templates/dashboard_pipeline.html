@@ -48,6 +48,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/safe-html.js') }}"></script>
 <script>
 const csrf = "{{ session.get('_csrf_token', '') }}";
 
@@ -74,7 +75,8 @@ function fmtValue(v) {
     return '$' + v.toFixed(0);
 }
 
-function oppCard(opp) {
+function oppCard(raw) {
+    const opp = escapeFields({...raw, link: safeUrl(raw.link)});
     const score = opp.overall_score;
     const ev = opp.estimated_value_mid;
     const evLow = opp.estimated_value_low;

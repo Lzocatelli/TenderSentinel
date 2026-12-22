@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from app.config import PLAN_LIMITS, FREE_KEYWORD_LIMIT
 
 
@@ -16,6 +18,19 @@ def format_currency(value):
         return f"${float(value):,.2f}"
     except Exception:
         return "N/A"
+
+
+def safe_url(url):
+    """Returns url if it is absolute http(s), otherwise "".
+
+    Links come from SAM.gov; escaping alone would still let a javascript:
+    link through.
+    """
+    try:
+        parsed = urlsplit(str(url or "").strip())
+    except ValueError:
+        return ""
+    return parsed.geturl() if parsed.scheme in ("http", "https") and parsed.netloc else ""
 
 
 # Legacy aliases for backwards compat during migration

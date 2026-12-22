@@ -611,6 +611,7 @@
 </div>
 </footer>
 
+<script src="{{ url_for('static', filename='js/safe-html.js') }}"></script>
 <script>
 // Scroll reveal
 const observer = new IntersectionObserver((entries) => {
@@ -936,7 +937,7 @@ fetch('/api/blog/preview')
     .then(posts => {
         if (!posts.length) return;
         const grid = document.getElementById('blog-preview-grid');
-        grid.innerHTML = posts.map((p, i) => `
+        grid.innerHTML = posts.map(escapeFields).map((p, i) => `
             <a href="/blog/${p.slug}" class="group bg-white rounded-xl border border-outline-variant/20 overflow-hidden hover:shadow-lg hover:border-outline-variant/50 transition-all flex flex-col ${i > 0 ? 'hidden md:flex' : ''}">
                 ${p.thumbnail
                     ? `<div class="aspect-video overflow-hidden"><img src="${p.thumbnail}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/></div>`
@@ -944,7 +945,7 @@ fetch('/api/blog/preview')
                 }
                 <div class="p-6 flex flex-col flex-1">
                     <div class="flex gap-2 mb-3 flex-wrap">
-                        ${(p.tags||[]).slice(0,2).map(t => `<span class="font-label text-[10px] uppercase tracking-widest bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant">${t}</span>`).join('')}
+                        ${(p.tags||[]).slice(0,2).map(t => `<span class="font-label text-[10px] uppercase tracking-widest bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant">${escapeHtml(t)}</span>`).join('')}
                     </div>
                     <h3 class="font-headline font-bold text-base text-on-surface mb-2 group-hover:text-secondary transition-colors leading-snug">${p.title}</h3>
                     <p class="text-sm text-on-surface-variant mb-4 flex-1">${p.description}</p>

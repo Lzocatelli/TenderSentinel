@@ -6,7 +6,7 @@ from app.config import BASE_URL, EMAIL_BANNER
 from app.database import get_connection, release_connection
 from app.alertas import send_email
 from app.score import calculate_score
-from app.utils import format_currency
+from app.utils import format_currency, safe_url
 
 logger = logging.getLogger("tendersentinel.relatorio")
 
@@ -28,7 +28,7 @@ def _build_report_email(client_name, opportunities, top5, total_value):
         title = html.escape(title_raw[:280] + ("…" if len(title_raw) > 280 else ""))
         value = format_currency(opp["value"])
         posted = opp["posted_date"].strftime("%m/%d/%Y") if opp["posted_date"] else "-"
-        link = html.escape(opp["link"] or "#")
+        link = html.escape(safe_url(opp["link"]) or "#")
         score = opp["score"]
         score_label = "High" if score >= 8 else ("Medium" if score >= 5 else "Low")
         score_color = "#16a34a" if score >= 8 else ("#d97706" if score >= 5 else "#94a3b8")

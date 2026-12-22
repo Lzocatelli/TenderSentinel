@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 
 from app.config import BASE_URL, EMAIL_BANNER, open_for_bids_filter
 from app.database import get_connection, release_connection
-from app.utils import keyword_limit, format_currency
+from app.utils import keyword_limit, format_currency, safe_url
 
 load_dotenv()
 
@@ -118,7 +118,7 @@ def _build_opportunity_card(agency, title, value, link, score=None):
     title_raw = str(title or "N/A")
     title_s = html.escape(title_raw[:280] + ("…" if len(title_raw) > 280 else ""))
     value_s = format_currency(value)
-    link_s = html.escape(str(link or "#"))
+    link_s = html.escape(safe_url(link) or "#")
     badge = _score_badge_html(score)
     return f"""
     <div style="border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;margin-bottom:12px;background:#ffffff">
