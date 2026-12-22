@@ -82,31 +82,63 @@
        Sequential encoding: one hue (the brand orange), light -> dark, so the
        colour reads as magnitude. Steps are the site's own orange tokens.
        States with no tracked activity are deliberately OUTSIDE the ramp — a
-       cool near-surface fill — so "no data" never reads as "a little". */
-    .us-state {
+       cool near-surface fill — so "no data" never reads as "a little".
+
+       Each state is a <path> ("base", the shadow/footprint) plus a <use>
+       instance of it ("top") that JS lifts via the --h custom property — a
+       2D vertical offset + drop-shadow, not real CSS 3D. An actual rotateX()
+       scene on these paths was tried and rendered flat (SVG's own 3D-
+       transform compositing is unreliable across engines); the 2D lift is
+       what actually renders, reads as "extruded" at a glance, and is cheap:
+       no new JS dependency. --h is 0 for a no-data state, so its base and
+       top sit exactly on top of each other — a flat fill, same as before. */
+    .st-base, .st-top {
         fill: #eef0f3;
+        stroke-linejoin: round;
+    }
+    .st-base { stroke: none; }
+    .st-top {
         stroke: #ffffff;
         stroke-width: 1;
-        stroke-linejoin: round;
-        transition: fill 0.25s ease;
+        transform: translateY(calc(var(--h, 0) * -1px));
+        transform-box: fill-box;
+        transition: transform 0.25s ease, filter 0.25s ease;
+        /* Purely visual: it moves, so it must never be what the pointer is
+           "over" — that's .st-base below, which never moves. Letting .st-top
+           catch pointer events meant the lift itself could carry the cursor
+           out from under a mid-tap finger, firing a real mouseleave that
+           immediately undid what the tap had just opened. */
+        pointer-events: none;
     }
-    .us-state[data-bin="1"] { fill: #ffe3bf; }
-    .us-state[data-bin="2"] { fill: #ffbf73; }
-    .us-state[data-bin="3"] { fill: #b86800; }
-    .us-state[data-bin="4"] { fill: #7a4a00; }
+    .st-group[data-bin="1"] .st-base { fill: #c9a36f; }
+    .st-group[data-bin="1"] .st-top  { fill: #ffe3bf; }
+    .st-group[data-bin="2"] .st-base { fill: #8f5c1a; }
+    .st-group[data-bin="2"] .st-top  { fill: #ffbf73; }
+    .st-group[data-bin="3"] .st-base { fill: #5c3300; }
+    .st-group[data-bin="3"] .st-top  { fill: #b86800; }
+    .st-group[data-bin="4"] .st-base { fill: #2e1800; }
+    .st-group[data-bin="4"] .st-top  { fill: #7a4a00; }
 
-    /* The hovered/focused mark lifts so the reader sees it respond. */
-    .us-state.state-active {
-        stroke: #171b22;
-        stroke-width: 2;
+    /* Only a state with tracked activity casts a shadow or responds at all —
+       an inert, no-data state stays perfectly flat. Driven by the same
+       .state-active class JS applies for the readout panel (not bare
+       :hover/:focus-visible) so a touch tap — which doesn't reliably keep
+       a CSS :hover state across mobile browsers — lifts the state exactly
+       in sync with the panel that names it. */
+    .st-group[data-bin] {
+        cursor: pointer;
     }
-    .us-state[data-bin]:focus-visible {
+    .st-group[data-bin] .st-top {
+        filter: drop-shadow(0 3px 3px rgba(20, 15, 5, 0.35));
+    }
+    .st-group.state-active .st-top {
+        transform: translateY(calc((var(--h, 0) + 4) * -1px));
+        filter: drop-shadow(0 6px 6px rgba(20, 15, 5, 0.45)) brightness(1.08);
+    }
+    .st-group[data-bin]:focus-visible .st-top {
         outline: none;
         stroke: #171b22;
         stroke-width: 2.5;
-    }
-    .us-state[data-bin] {
-        cursor: pointer;
     }
 
     #map-readout.readout-visible {
@@ -210,7 +242,7 @@
     </div>
     <div class="relative w-full aspect-[1.8/1] max-w-4xl mx-auto overflow-hidden rounded-xl bg-white border border-outline-variant/20 shadow-lg reveal reveal-delay-1">
         <div class="relative z-10 w-full h-full flex items-center justify-center p-2 sm:p-6 md:p-10">
-            <svg id="live-map-svg" class="w-full h-full" viewbox="0 0 1000 600" aria-labelledby="live-map-title">
+            <svg id="live-map-svg" class="w-full h-full overflow-visible" viewbox="0 0 1000 600" aria-labelledby="live-map-title">
                 <title id="live-map-title">Choropleth map of the United States shading each state by how many federal opportunities we have tracked there</title>
                 {% include "partials/_us_map_states.html" %}
             </svg>
@@ -629,7 +661,7 @@ setInterval(updateCounter, 5 * 60 * 1000);
 // Sequential encoding: states are shaded by how many opportunities we've tracked
 // there. Bin thresholds are computed server-side (quantiles) so the map and its
 // legend can never disagree.
-// Must mirror .us-state[data-bin="N"] in the stylesheet above.
+// Must mirror .st-group[data-bin="N"] in the stylesheet above.
 const BIN_COLORS = ['#ffe3bf', '#ffbf73', '#b86800', '#7a4a00'];
 
 function binFor(count, thresholds) {
@@ -639,10 +671,21 @@ function binFor(count, thresholds) {
     return thresholds.length;
 }
 
-// Each generated state path carries its full name in a <title>, so that is the
-// single source of truth for labels — no parallel lookup table to drift.
+// Extrusion height in viewBox units, by bin rather than raw count. Real
+// states are tightly packed and wildly different sizes — unlike generic
+// chart bars, a height proportional to a raw (and sometimes huge) count
+// let a high-activity state's lifted face visually invade a neighbor's
+// territory. A small, fixed step per bin keeps the lift legible as "this
+// state is raised" without it reading as a different, overlapping state.
+const BIN_HEIGHTS = [5, 9, 13, 18];
+function heightFor(bin) {
+    return BIN_HEIGHTS[bin - 1] ?? 0;
+}
+
+// Each generated state group carries its full name in a <title>, so that is
+// the single source of truth for labels — no parallel lookup table to drift.
 function stateName(code) {
-    const title = document.querySelector('.us-state[data-state="' + code + '"] title');
+    const title = document.querySelector('.st-group[data-state="' + code + '"] title');
     return (title && title.textContent) || code;
 }
 
@@ -741,28 +784,29 @@ function renderStateList(states, total, unknown) {
 }
 
 function clearActiveStates() {
-    document.querySelectorAll('.us-state.state-active')
+    document.querySelectorAll('.st-group.state-active')
         .forEach(el => el.classList.remove('state-active'));
     const readout = document.getElementById('map-readout');
     if (readout) readout.classList.remove('readout-visible');
 }
 
-function showStateTooltip(path) {
+function showStateTooltip(group) {
     const readout = document.getElementById('map-readout');
     if (!readout) return;
     clearActiveStates();
-    path.classList.add('state-active');
-    fillReadout(path.dataset.state, Number(path.dataset.count), path.dataset.topNaics || '');
+    group.classList.add('state-active');
+    fillReadout(group.dataset.state, Number(group.dataset.count), group.dataset.topNaics || '');
     readout.classList.add('readout-visible');
 }
 
 function paintChoropleth(payload) {
     const { states = [], thresholds = [], total = 0, unknown_state: unknown = 0 } = payload;
 
-    document.querySelectorAll('.us-state').forEach(el => {
+    document.querySelectorAll('.st-group').forEach(el => {
         el.removeAttribute('data-bin');
         el.removeAttribute('tabindex');
         el.removeAttribute('role');
+        el.style.removeProperty('--h');
         delete el.dataset.count;
         delete el.dataset.topNaics;
     });
@@ -770,16 +814,18 @@ function paintChoropleth(payload) {
     if (!states.length || !thresholds.length) return;
 
     states.forEach(s => {
-        const path = document.querySelector(`.us-state[data-state="${s.state}"]`);
-        if (!path) return;
-        path.dataset.bin = String(binFor(s.count, thresholds));
-        path.dataset.count = String(s.count);
-        if (s.top_naics) path.dataset.topNaics = s.top_naics;
+        const group = document.querySelector(`.st-group[data-state="${s.state}"]`);
+        if (!group) return;
+        const bin = binFor(s.count, thresholds);
+        group.dataset.bin = String(bin);
+        group.dataset.count = String(s.count);
+        if (s.top_naics) group.dataset.topNaics = s.top_naics;
+        group.style.setProperty('--h', String(heightFor(bin)));
         // Only states carrying data become focusable, so the landing page
         // doesn't add 51 tab stops. The list below covers every state.
-        path.setAttribute('tabindex', '0');
-        path.setAttribute('role', 'button');
-        path.setAttribute('aria-label',
+        group.setAttribute('tabindex', '0');
+        group.setAttribute('role', 'button');
+        group.setAttribute('aria-label',
             `${stateName(s.state)}: ${s.count} opportunities tracked`);
     });
 
@@ -789,19 +835,28 @@ function paintChoropleth(payload) {
 }
 
 function bindStateInteractions() {
-    document.querySelectorAll('.us-state[data-bin]').forEach(path => {
-        if (path.dataset.interactionBound) return;
-        path.dataset.interactionBound = 'true';
-        path.addEventListener('mouseenter', () => showStateTooltip(path));
-        path.addEventListener('mouseleave', clearActiveStates);
+    document.querySelectorAll('.st-group[data-bin]').forEach(group => {
+        if (group.dataset.interactionBound) return;
+        group.dataset.interactionBound = 'true';
+        group.addEventListener('mouseenter', () => showStateTooltip(group));
+        // A real mouse leaving the group should clear it — but a touch tap
+        // ALSO fires a synthetic mouseleave right after its click, to signal
+        // "no persistent hover on touch". Skip the clear when this group
+        // still holds focus: a plain hover-then-leave never focuses it, so
+        // this only suppresses the touch device's own synthetic mouseleave,
+        // not a real mouse leaving (verified: tap opens the panel and keeps
+        // it open; real mouse hover still closes it on leaving as before).
+        group.addEventListener('mouseleave', () => {
+            if (document.activeElement !== group) clearActiveStates();
+        });
         // Keyboard parity with hover.
-        path.addEventListener('focus', () => showStateTooltip(path));
-        path.addEventListener('blur', clearActiveStates);
+        group.addEventListener('focus', () => showStateTooltip(group));
+        group.addEventListener('blur', clearActiveStates);
         // Touch: tapping always opens (a tap is preceded by an emulated
         // mouseenter, so a toggle would immediately close it again).
-        path.addEventListener('click', (e) => {
+        group.addEventListener('click', (e) => {
             e.stopPropagation();
-            showStateTooltip(path);
+            showStateTooltip(group);
         });
     });
 }

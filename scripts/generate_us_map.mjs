@@ -86,11 +86,31 @@ for (const state of states) {
   const d = path(state);
   if (!d) continue;
 
+  // Each state is a <path> (the "base"/shadow face) plus a second <path>
+  // with the same "d" (the "top" face) that JS lifts with a CSS custom
+  // property — a 2D vertical offset + drop-shadow, not real CSS 3D
+  // transforms. Real per-state polygons (Alaska included) don't reduce to
+  // rectangles with distinct side/top faces the way a bar chart's bars do,
+  // and an actual rotateX() scene on these SVG paths was tried and rendered
+  // flat in testing (SVG's own 3D-transform compositing is unreliable
+  // across engines) — the 2D lift is what actually renders and reads as
+  // "extruded" at a glance.
+  //
+  // A <use href="#..."> referencing one copy was tried first to avoid
+  // duplicating "d" (which roughly doubles this file's size), but its
+  // cloned shadow content keeps the REFERENCED element's own class, not
+  // the <use>'s — so the "top" face silently painted with the "base"
+  // face's fill. Two literal <path> elements sidestep that <use>
+  // shadow-tree inheritance subtlety entirely, at the cost of the size.
+  //
   // The <title> doubles as the accessible name and as the front-end's only
   // source for the state's display label.
   paths.push(
-    `<path class="us-state" data-state="${usps}" d="${clean(d)}">` +
-      `<title>${state.properties.name}</title></path>`
+    `<g class="st-group" data-state="${usps}">` +
+      `<path class="st-base" d="${clean(d)}"></path>` +
+      `<path class="st-top" d="${clean(d)}"></path>` +
+      `<title>${state.properties.name}</title>` +
+      `</g>`
   );
 }
 
