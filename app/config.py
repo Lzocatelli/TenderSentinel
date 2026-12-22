@@ -116,6 +116,31 @@ DASHBOARD_LIMIT = 50
 CSV_EXPORT_LIMIT = 500
 COUNTER_CACHE_TTL_MINUTES = 5
 
+# ── SAM.gov quota ────────────────────────────────────────────────────────────
+
+DEFAULT_SAM_FETCH_INTERVAL_HOURS = 6
+
+
+def _sam_fetch_interval_hours():
+    raw = os.getenv("SAM_MIN_FETCH_INTERVAL_HOURS", "").strip()
+    if not raw:
+        return DEFAULT_SAM_FETCH_INTERVAL_HOURS
+    try:
+        hours = int(raw)
+    except ValueError:
+        hours = 0
+    if hours < 1:
+        logger.warning(
+            f"Invalid SAM_MIN_FETCH_INTERVAL_HOURS {raw!r}; "
+            f"using {DEFAULT_SAM_FETCH_INTERVAL_HOURS}"
+        )
+        return DEFAULT_SAM_FETCH_INTERVAL_HOURS
+    return hours
+
+
+# Minimum time between SAM.gov fetches started by the "Search now" button.
+SAM_MIN_FETCH_INTERVAL_HOURS = _sam_fetch_interval_hours()
+
 # ── AI Summaries (optional — disabled if ANTHROPIC_API_KEY is unset) ────────
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")

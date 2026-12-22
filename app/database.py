@@ -395,6 +395,15 @@ def create_tables():
             logger.warning(f"Index creation failed: {e}")
             conn.rollback()
 
+    # Created last: the rollbacks above would undo it.
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sam_fetch_state (
+            id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+            last_fetch_at TIMESTAMPTZ,
+            previous_fetch_at TIMESTAMPTZ
+        );
+    """)
+
     conn.commit()
     cur.close()
     release_connection(conn)
