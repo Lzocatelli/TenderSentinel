@@ -28,6 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.alertas import send_email
+from app.keywords import keyword_patterns
 from app.config import (BASE_URL, DASHBOARD_LIMIT, CSV_EXPORT_LIMIT,
                         COUNTER_CACHE_TTL_MINUTES, TRIAL_PERIOD_DAYS,
                         VALID_SET_ASIDES, PLAN_LIMITS, FREE_KEYWORD_LIMIT,
@@ -646,22 +647,19 @@ def dashboard():
             uf_selecionada=uf or "",
         )
 
-    filters_sql = " OR ".join(["l.objeto ILIKE %s"] * len(keywords))
-    params_kw = [f"%{kw}%" for kw in keywords]
-
     frag, non_competitive = open_for_bids_filter()
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(f"""
         SELECT l.id, l.orgao, l.objeto, l.valor, l.data_publicacao, l.link, l.naics_code, l.set_aside
         FROM licitacoes l
-        WHERE ({filters_sql})
+        WHERE l.objeto ~* ANY(%s)
           AND (%s IS NULL OR l.valor >= %s)
           AND (%s IS NULL OR l.uf = %s)
           AND {frag}
         ORDER BY l.data_publicacao DESC
         LIMIT {DASHBOARD_LIMIT}
-    """, params_kw + [valor_min, valor_min, uf, uf, non_competitive])
+    """, [keyword_patterns(keywords), valor_min, valor_min, uf, uf, non_competitive])
 
     rows = cur.fetchall()
     cur.close()

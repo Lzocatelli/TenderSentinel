@@ -2,6 +2,8 @@ import re
 import math
 from typing import List, Optional
 
+from app.keywords import keyword_matches
+
 
 def _tokenize(text: str) -> List[str]:
     if not text:
@@ -18,19 +20,17 @@ def _keyword_score(title: str, keywords: List[str]) -> float:
     if not title or not keywords:
         return 0.0
 
-    text = title.lower()
-    tokens = _tokenize(text)
-    token_set = set(tokens)
-    keywords = [k.strip().lower() for k in keywords if k.strip()]
+    tokens = _tokenize(title)
 
     hits = 0
     phrase_hits = 0
 
     for kw in keywords:
-        if " " in kw:
-            if kw in text:
-                phrase_hits += 1
-        elif kw in token_set:
+        if not keyword_matches(kw, title):
+            continue
+        if " " in kw.strip():
+            phrase_hits += 1
+        else:
             hits += 1
 
     density = (hits + 2 * phrase_hits) / max(12, len(tokens))

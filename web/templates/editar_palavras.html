@@ -64,6 +64,7 @@ body { font-family: 'Inter', sans-serif; }
                     <p class="mt-1.5 text-xs text-slate-500 font-body">
                         Separate with commas.
                         {% if cliente.limite_palavras %}You can use up to {{ cliente.limite_palavras }} keywords.{% else %}No keyword limit.{% endif %}
+                        Keywords of up to 3 letters, like "IT", match only as a whole word.
                     </p>
                 </div>
                 <button type="submit"
