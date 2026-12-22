@@ -18,6 +18,9 @@ load_dotenv()
 
 logger = logging.getLogger("tendersentinel.alertas")
 
+# Gmail cuts long messages, so an email shows this many opportunities at most.
+MAX_ALERT_CARDS = 20
+
 
 def send_email(recipient, subject, body):
     """
@@ -155,6 +158,47 @@ def _build_opportunity_card(agency, title, value, link, score=None):
     """
 
 
+def find_new_matches(cur, client_id, keywords):
+    """Opportunities still open that match the keywords and weren't emailed yet, newest first."""
+    filters = " OR ".join(["l.objeto ILIKE %s"] * len(keywords))
+    params = [f"%{kw}%" for kw in keywords]
+    frag, non_competitive = open_for_bids_filter()
+    cur.execute(f"""
+        SELECT l.id, l.sam_id, l.orgao, l.objeto, l.valor, l.link
+        FROM licitacoes l
+        WHERE ({filters}) AND {frag}
+          AND (l.deadline IS NULL OR l.deadline >= CURRENT_DATE)
+        ORDER BY l.data_publicacao DESC NULLS LAST, l.id DESC
+    """, params + [non_competitive])
+    candidates = cur.fetchall()
+    if not candidates:
+        return []
+
+    cur.execute("""
+        SELECT licitacao_id FROM alertas_enviados
+        WHERE cliente_id = %s AND licitacao_id = ANY(%s)
+    """, (client_id, [c[0] for c in candidates]))
+    already_sent = {row[0] for row in cur.fetchall()}
+    return [c for c in candidates if c[0] not in already_sent]
+
+
+def build_opportunity_cards(matches, scores=None):
+    """Cards for the best-scored matches, at most MAX_ALERT_CARDS, plus a note about the rest."""
+    scores = scores or {}
+    ranked = sorted(matches, key=lambda m: scores.get(m[0], -1), reverse=True)
+    cards = "".join(
+        _build_opportunity_card(m[2], m[3], m[4], m[5], score=scores.get(m[0]))
+        for m in ranked[:MAX_ALERT_CARDS]
+    )
+    if len(matches) > MAX_ALERT_CARDS:
+        cards += (
+            '<p style="font-size:13px;color:#64748b;text-align:center;margin:16px 0 0">'
+            f"Showing {MAX_ALERT_CARDS} of {len(matches)}. See more in your "
+            f'<a href="{BASE_URL}/dashboard" style="color:#7a4a00">dashboard</a>.</p>'
+        )
+    return cards
+
+
 def dispatch_alerts():
     """Send email alerts for new matching opportunities."""
     conn = get_connection()
@@ -173,28 +217,7 @@ def dispatch_alerts():
         if not keywords:
             continue
 
-        filters = " OR ".join(["l.objeto ILIKE %s"] * len(keywords))
-        params = [f"%{kw}%" for kw in keywords]
-        frag, non_competitive = open_for_bids_filter()
-        cur.execute(f"""
-            SELECT l.id, l.sam_id, l.orgao, l.objeto, l.valor, l.link
-            FROM licitacoes l
-            WHERE ({filters}) AND {frag}
-        """, params + [non_competitive])
-        candidates = cur.fetchall()
-
-        if not candidates:
-            continue
-
-        candidate_ids = [c[0] for c in candidates]
-        cur.execute("""
-            SELECT licitacao_id FROM alertas_enviados
-            WHERE cliente_id = %s AND licitacao_id = ANY(%s)
-        """, (client_id, candidate_ids))
-        already_sent = {row[0] for row in cur.fetchall()}
-
-        new_matches = [c for c in candidates if c[0] not in already_sent]
-
+        new_matches = find_new_matches(cur, client_id, keywords)
         if not new_matches:
             continue
 
@@ -212,10 +235,7 @@ def dispatch_alerts():
             pass  # Scores are optional; proceed without them
 
         first_name = html.escape(name.split()[0]) if name else "there"
-        cards = "".join(
-            _build_opportunity_card(m[2], m[3], m[4], m[5], score=scores_map.get(m[0]))
-            for m in new_matches
-        )
+        cards = build_opportunity_cards(new_matches, scores_map)
         count = len(new_matches)
         plural = "opportunity" if count == 1 else "opportunities"
         body = f"""<!DOCTYPE html>

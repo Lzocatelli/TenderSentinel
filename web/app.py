@@ -735,27 +735,11 @@ def search_now():
             conn = get_connection()
             cur = conn.cursor()
             try:
-                filters = " OR ".join(["l.objeto ILIKE %s"] * len(ckeywords))
-                params = [f"%{kw}%" for kw in ckeywords]
-                frag, non_competitive = open_for_bids_filter()
-                cur.execute(f"""
-                    SELECT l.id, l.sam_id, l.orgao, l.objeto, l.valor, l.link
-                    FROM licitacoes l
-                    WHERE ({filters}) AND {frag}
-                """, params + [non_competitive])
-                candidates = cur.fetchall()
-
-                ids = [c[0] for c in candidates]
-                cur.execute(
-                    "SELECT licitacao_id FROM alertas_enviados WHERE cliente_id = %s AND licitacao_id = ANY(%s)",
-                    (cid, ids),
-                )
-                already_sent = {row[0] for row in cur.fetchall()}
-                new_matches = [c for c in candidates if c[0] not in already_sent]
+                from app.alertas import build_opportunity_cards, find_new_matches
+                new_matches = find_new_matches(cur, cid, ckeywords)
 
                 if new_matches:
-                    from app.alertas import _build_opportunity_card
-                    cards = "".join(_build_opportunity_card(m[2], m[3], m[4], m[5]) for m in new_matches)
+                    cards = build_opportunity_cards(new_matches)
                     count = len(new_matches)
                     plural = "opportunity" if count == 1 else "opportunities"
                     body = f"""

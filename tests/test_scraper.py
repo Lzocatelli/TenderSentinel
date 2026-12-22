@@ -56,6 +56,34 @@ class TestMissingApiKey(unittest.TestCase):
                 get.assert_not_called()
 
 
+class TestPagination(unittest.TestCase):
+    """SAM.gov's `offset` is a page number, not a count of records to skip."""
+
+    def fetch(self, total, available=None):
+        """Runs against a fake SAM.gov holding `available` of the `total` it reports."""
+        records = list(range(total if available is None else available))
+
+        def get(url, params, timeout):
+            start = params["offset"] * params["limit"]
+            page = records[start:start + params["limit"]]
+            return Mock(status_code=200, json=lambda: {"totalRecords": total, "opportunitiesData": page})
+
+        with patch.dict(os.environ, {"SAM_API_KEY": KEY}), patch.object(scraper.time, "sleep"), \
+                patch.object(scraper.requests, "get", side_effect=get) as request:
+            return scraper.fetch_opportunities(), request.call_count
+
+    def test_reads_every_page(self):
+        for total, calls in ((0, 1), (999, 1), (1000, 1), (1001, 2), (3208, 4)):
+            with self.subTest(total=total):
+                self.assertEqual(self.fetch(total), (list(range(total)), calls))
+
+    def test_incomplete_fetch_is_logged(self):
+        with self.assertLogs(scraper.logger, "WARNING") as logs:
+            results, _ = self.fetch(3208, available=1000)
+        self.assertEqual(len(results), 1000)
+        self.assertIn("got 1000 of 3208", logs.output[0])
+
+
 class TestFetchClaim(unittest.TestCase):
     """The SQL itself needs Postgres; these cover the Python around it."""
 
