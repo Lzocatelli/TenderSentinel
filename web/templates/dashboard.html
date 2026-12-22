@@ -213,8 +213,8 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="flex items-center gap-2">
-                            {% if l[4] %}
-                            <a href="{{ l[4] }}" target="_blank"
+                            {% if l[4] | safe_url %}
+                            <a href="{{ l[4] | safe_url }}" target="_blank" rel="noopener"
                                class="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-white font-label text-xs font-bold rounded-lg hover:opacity-80 transition-opacity">
                                 View <span class="material-symbols-outlined text-sm">open_in_new</span>
                             </a>
@@ -254,6 +254,7 @@
     <p class="font-label text-xs text-on-surface-variant">© 2026 TenderSentinel — Smart Federal Contract Monitor</p>
 </footer>
 
+<script src="{{ url_for('static', filename='js/safe-html.js') }}"></script>
 <script>
 const _summaryCache = {};
 
@@ -288,7 +289,7 @@ async function toggleSummary(oppId) {
         const data = await res.json();
 
         if (!res.ok) {
-            content.innerHTML = `<p class="font-body text-sm text-red-600">${data.error || 'Could not load summary.'}</p>`;
+            content.innerHTML = `<p class="font-body text-sm text-red-600">${escapeHtml(data.error || 'Could not load summary.')}</p>`;
             return;
         }
 
@@ -296,7 +297,7 @@ async function toggleSummary(oppId) {
         const list = (items, icon) => (items && items.length)
             ? `<ul class="space-y-1">${items.map(i => `
                 <li class="flex items-start gap-2 text-sm font-body text-on-surface">
-                    <span class="material-symbols-outlined text-sm text-secondary-container mt-0.5">${icon}</span>${i}
+                    <span class="material-symbols-outlined text-sm text-secondary-container mt-0.5">${icon}</span>${escapeHtml(i)}
                 </li>`).join('')}</ul>`
             : `<p class="text-xs text-on-surface-variant font-body">None noted</p>`;
 
@@ -304,7 +305,7 @@ async function toggleSummary(oppId) {
             <div class="grid md:grid-cols-2 gap-5">
                 <div class="md:col-span-2">
                     <p class="font-label text-xs uppercase tracking-wider text-secondary font-bold mb-1.5">Summary</p>
-                    <p class="font-body text-sm text-on-surface leading-relaxed">${s.summary}</p>
+                    <p class="font-body text-sm text-on-surface leading-relaxed">${escapeHtml(s.summary)}</p>
                 </div>
                 <div>
                     <p class="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold mb-1.5">Key requirements</p>

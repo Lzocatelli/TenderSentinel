@@ -149,6 +149,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/safe-html.js') }}"></script>
 <script>
 const csrf = "{{ session.get('_csrf_token', '') }}";
 const naicsCodes = [];
@@ -200,7 +201,7 @@ async function saveProfile() {
 // Step 2
 function renderNaics() {
     const list = document.getElementById('naics-list');
-    list.innerHTML = naicsCodes.map((n, i) => `
+    list.innerHTML = naicsCodes.map(escapeFields).map((n, i) => `
         <div class="flex items-center gap-3 bg-surface-container-low p-3 rounded">
             <span class="font-label font-bold">${n.code}</span>
             ${n.is_primary ? '<span class="text-xs bg-secondary text-white px-2 py-0.5 rounded">Primary</span>' : ''}
@@ -240,7 +241,7 @@ async function saveCerts() {
 // Step 4
 function renderKeywords() {
     const list = document.getElementById('keywords-list');
-    list.innerHTML = keywords.map((k, i) => `
+    list.innerHTML = keywords.map(escapeFields).map((k, i) => `
         <div class="flex items-center gap-3 bg-surface-container-low p-3 rounded">
             <span class="font-label font-semibold">${k.keyword}</span>
             <span class="text-xs text-on-surface-variant">weight: ${k.weight}</span>
@@ -267,7 +268,7 @@ async function saveKeywords() {
 // Step 5
 function renderPastPerf() {
     const list = document.getElementById('past-perf-list');
-    list.innerHTML = pastPerfs.map((p, i) => `
+    list.innerHTML = pastPerfs.map(escapeFields).map((p, i) => `
         <div class="bg-surface-container-low p-4 rounded">
             <div class="font-label font-semibold">${p.contract_number || 'N/A'} &mdash; ${p.agency || 'N/A'}</div>
             <div class="text-sm text-on-surface-variant">NAICS: ${p.naics_code || 'N/A'} | Value: ${p.contract_value ? '$' + Number(p.contract_value).toLocaleString() : 'N/A'}</div>

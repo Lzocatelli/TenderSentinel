@@ -37,7 +37,7 @@ from app.database import create_tables, get_connection, release_connection
 from app.score import calculate_score
 from app.services.opportunity_agent import format_opportunities_slack, get_recent_opportunities
 from app.slack import verify_slack_signature
-from app.utils import format_currency, keyword_limit
+from app.utils import format_currency, keyword_limit, safe_url
 
 load_dotenv(override=False)
 
@@ -230,6 +230,9 @@ def verify_csrf():
 
 
 # ── Jinja Filters ────────────────────────────────────────────────────────────
+
+app.add_template_filter(safe_url, "safe_url")
+
 
 @app.template_filter("currency")
 def currency_filter(value):
