@@ -33,6 +33,21 @@ def safe_url(url):
     return parsed.geturl() if parsed.scheme in ("http", "https") and parsed.netloc else ""
 
 
+def csv_safe(value):
+    """Text for a CSV cell that Excel/Sheets won't run as a formula.
+
+    A cell starting with one of these characters is treated as a formula, so
+    a title like =HYPERLINK(...) would run. A leading ' makes it plain text.
+    """
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r", "\n")) else text
+
+
+def slack_escape(value):
+    """Escapes the three characters Slack uses for links and mentions."""
+    return str(value or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 # Legacy aliases for backwards compat during migration
 limite_palavras = keyword_limit
 formatar_moeda = format_currency

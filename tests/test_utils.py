@@ -1,6 +1,6 @@
 """Unit tests for app/utils.py"""
 import unittest
-from app.utils import safe_url
+from app.utils import csv_safe, safe_url
 
 
 class TestSafeUrl(unittest.TestCase):
@@ -16,6 +16,17 @@ class TestSafeUrl(unittest.TestCase):
     def test_rejects_missing_relative_and_malformed(self):
         for url in (None, "", "null", "/dashboard", "//evil.example", "https://", "http://[bad"):
             self.assertEqual(safe_url(url), "", url)
+
+
+class TestCsvSafe(unittest.TestCase):
+    def test_neutralizes_formulas(self):
+        for text in ('=HYPERLINK("https://evil.example","Open")', "+1", "-1", "@SUM(A1)", "\t=1", "\r=1"):
+            self.assertEqual(csv_safe(text), "'" + text)
+
+    def test_leaves_normal_text_alone(self):
+        for text in ("R&D \"A\" = B", "https://sam.gov/opp/1", ""):
+            self.assertEqual(csv_safe(text), text)
+        self.assertEqual(csv_safe(None), "")
 
 
 if __name__ == "__main__":

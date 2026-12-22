@@ -101,26 +101,59 @@ function oppCard(raw) {
             <button onclick="decide(${opp.id},'go',this)" class="px-3 py-1.5 rounded font-label text-xs font-semibold ${opp.decision === 'go' ? 'bg-green-600 text-white' : 'bg-green-50 text-green-700 hover:bg-green-100'}">GO</button>
             <button onclick="decide(${opp.id},'consider',this)" class="px-3 py-1.5 rounded font-label text-xs font-semibold ${opp.decision === 'consider' ? 'bg-yellow-500 text-white' : 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100'}">CONSIDER</button>
             <button onclick="decide(${opp.id},'skip',this)" class="px-3 py-1.5 rounded font-label text-xs font-semibold ${opp.decision === 'skip' ? 'bg-slate-600 text-white' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}">SKIP</button>
-            ${opp.link ? `<a href="${opp.link}" target="_blank" class="ml-auto whitespace-nowrap font-label text-xs text-secondary hover:underline">View on SAM.gov &rarr;</a>` : ''}
+            ${opp.link ? `<a href="${opp.link}" target="_blank" rel="noopener" class="ml-auto whitespace-nowrap font-label text-xs text-secondary hover:underline">View on SAM.gov &rarr;</a>` : ''}
         </div>
     </div>`;
 }
 
-function renderSection(title, opps, color, collapsed) {
+// Cards are rendered in batches: hundreds of opportunities at once made the
+// page tens of thousands of pixels tall.
+const BATCH_SIZE = 25;
+// `shown` is how many cards are visible. It lives outside loadPipeline() so
+// sections stay expanded when everything is redrawn after Go/Consider/Skip.
+// Skip starts collapsed (0 cards).
+const SECTIONS = {
+    unclassified: {title: 'Unclassified', color: 'bg-blue-500', shown: BATCH_SIZE},
+    go: {title: 'Go', color: 'bg-green-500', shown: BATCH_SIZE},
+    consider: {title: 'Consider', color: 'bg-yellow-500', shown: BATCH_SIZE},
+    skip: {title: 'Skip', color: 'bg-slate-400', shown: 0},
+};
+let pipeline = {};
+
+function showMoreLabel(key) {
+    const total = pipeline[key].length;
+    const shown = SECTIONS[key].shown;
+    return `Show ${Math.min(BATCH_SIZE, total - shown)} more (${shown} of ${total} shown)`;
+}
+
+function showMore(key) {
+    const section = SECTIONS[key];
+    const next = pipeline[key].slice(section.shown, section.shown + BATCH_SIZE);
+    section.shown += BATCH_SIZE;
+    document.getElementById(`cards-${key}`).insertAdjacentHTML('beforeend', next.map(oppCard).join(''));
+
+    const btn = document.getElementById(`more-${key}`);
+    if (section.shown >= pipeline[key].length) btn.remove();
+    else btn.textContent = showMoreLabel(key);
+}
+
+function renderSection(key) {
+    const opps = pipeline[key] || [];
     if (!opps.length) return '';
-    const items = collapsed ? '' : opps.map(oppCard).join('');
+    const {title, color, shown} = SECTIONS[key];
     return `
     <div class="mb-8">
         <h2 class="font-headline text-lg font-bold mb-4 flex items-center gap-2">
             <span class="w-3 h-3 rounded-full ${color}"></span>
             ${title} (${opps.length})
         </h2>
-        <div class="space-y-3">${items}</div>
+        <div id="cards-${key}" class="space-y-3">${opps.slice(0, shown).map(oppCard).join('')}</div>
+        ${opps.length > shown ? `<button id="more-${key}" onclick="showMore('${key}')" class="mt-4 px-4 py-2 bg-surface-container text-on-surface font-label text-sm font-semibold rounded hover:bg-surface-container-high">${showMoreLabel(key)}</button>` : ''}
     </div>`;
 }
 
 async function loadPipeline() {
-    const [pipeline, stats] = await Promise.all([
+    const [data, stats] = await Promise.all([
         fetch('/api/v1/pipeline').then(r => r.json()),
         fetch('/api/v1/pipeline/stats').then(r => r.json()),
     ]);
@@ -137,13 +170,9 @@ async function loadPipeline() {
     document.getElementById('stat-consider-value').textContent = fmtValue(pv.consider || 0);
 
     // Render pipeline
+    pipeline = data;
     const content = document.getElementById('pipeline-content');
-    let html = '';
-    html += renderSection('Unclassified', pipeline.unclassified || [], 'bg-blue-500', false);
-    html += renderSection('Go', pipeline.go || [], 'bg-green-500', false);
-    html += renderSection('Consider', pipeline.consider || [], 'bg-yellow-500', false);
-    html += renderSection('Skip', pipeline.skip || [], 'bg-slate-400', true);
-
+    let html = Object.keys(SECTIONS).map(renderSection).join('');
     if (!html) html = '<div class="text-center py-16 text-on-surface-variant"><p>No opportunities in your pipeline yet.</p></div>';
     content.innerHTML = html;
 }

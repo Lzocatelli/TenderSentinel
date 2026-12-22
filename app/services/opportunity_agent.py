@@ -11,7 +11,7 @@ import logging
 
 from app.config import open_for_bids_filter
 from app.database import get_connection, release_connection
-from app.utils import format_currency
+from app.utils import format_currency, safe_url, slack_escape
 
 logger = logging.getLogger("tendersentinel.opportunity_agent")
 
@@ -68,10 +68,11 @@ def format_opportunities_slack(opportunities: list[dict], naics_code: str | None
 
     lines = [header]
     for opp in opportunities:
-        title = (opp["title"] or "Untitled")[:120]
-        agency = opp["agency"] or "N/A"
+        title = slack_escape((opp["title"] or "Untitled")[:120])
+        agency = slack_escape(opp["agency"] or "N/A")
         value = format_currency(opp["value"])
-        link = opp["link"]
+        # "|" separates URL from label in Slack links, so it can't appear in the URL
+        link = slack_escape(safe_url(opp["link"])).replace("|", "%7C")
         line = f"• *{title}* — {agency} · {value}"
         if link:
             line += f"\n  <{link}|View on SAM.gov>"
