@@ -31,7 +31,8 @@ from app.alertas import send_email
 from app.config import (BASE_URL, DASHBOARD_LIMIT, CSV_EXPORT_LIMIT,
                         COUNTER_CACHE_TTL_MINUTES, TRIAL_PERIOD_DAYS,
                         VALID_SET_ASIDES, PLAN_LIMITS, FREE_KEYWORD_LIMIT,
-                        EMAIL_BANNER, ai_summary_enabled, get_plan_features,
+                        EMAIL_BANNER, SAM_MIN_FETCH_INTERVAL_HOURS,
+                        ai_summary_enabled, get_plan_features,
                         open_for_bids_filter, plan_display_name)
 from app.database import create_tables, get_connection, release_connection
 from app.score import calculate_score
@@ -703,6 +704,10 @@ def search_now():
         flash("Manual search is available on paid plans. You'll receive automatic alerts at 9am.", "info")
         return redirect(url_for("dashboard"))
 
+    if not current_user.keywords:
+        flash("Add at least one keyword first, so we know what to search for.", "info")
+        return redirect(url_for("dashboard"))
+
     client_id = current_user.id
     client_email = current_user.email
     client_keywords = current_user.keywords
@@ -713,13 +718,19 @@ def search_now():
             return
 
         try:
-            from app.scraper import fetch_opportunities, save_opportunities
-            try:
-                opportunities = fetch_opportunities()
-            except Exception as e:
-                logger.error(f"Manual search: SAM.gov fetch failed: {e}")
-                return
-            save_opportunities(opportunities)
+            from app.scraper import (claim_sam_fetch, fetch_opportunities,
+                                     release_sam_fetch, save_opportunities)
+            claim = claim_sam_fetch()
+            if claim:
+                try:
+                    opportunities = fetch_opportunities()
+                except Exception as e:
+                    release_sam_fetch(claim)
+                    logger.error(f"Manual search: SAM.gov fetch failed: {e}")
+                    return
+                save_opportunities(opportunities)
+            else:
+                logger.info("Manual search: skipping the SAM.gov fetch, using saved opportunities")
 
             conn = get_connection()
             cur = conn.cursor()
@@ -782,7 +793,10 @@ def search_now():
             _search_lock.release()
 
     threading.Thread(target=_run, args=(client_id, client_email, client_keywords), daemon=True).start()
-    flash("Search started! If we find new matches, you'll receive an email shortly.", "info")
+    hours = SAM_MIN_FETCH_INTERVAL_HOURS
+    every = "hour" if hours == 1 else f"{hours} hours"
+    flash("Search started! If we find new matches, you'll receive an email shortly. "
+          f"Searches check SAM.gov for new notices at most once every {every}.", "info")
     return redirect(url_for("dashboard"))
 
 # Note: no pt-BR alias here — this endpoint is only ever hit via the dashboard's

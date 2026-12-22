@@ -7,7 +7,7 @@ from urllib.parse import quote_plus
 import requests
 from dotenv import load_dotenv
 
-from app.config import NON_COMPETITIVE_NOTICE_TYPES
+from app.config import NON_COMPETITIVE_NOTICE_TYPES, SAM_MIN_FETCH_INTERVAL_HOURS
 from app.database import get_connection, release_connection
 
 load_dotenv()
@@ -128,6 +128,65 @@ def fetch_opportunities(date_from=None, date_to=None):
 
     logger.info(f"Fetched {len(results)} opportunities from SAM.gov")
     return results
+
+
+def _update_fetch_state(sql, params=()):
+    """Run one statement on sam_fetch_state in its own transaction. Returns the row, if any."""
+    conn = get_connection()
+    try:
+        with conn, conn.cursor() as cur:
+            cur.execute(sql, params)
+            return cur.fetchone() if cur.description else None
+    finally:
+        release_connection(conn)
+
+
+def claim_sam_fetch():
+    """
+    Ask to fetch from SAM.gov now. Returns a claim (truthy) if the last fetch
+    by anyone is old enough, or None if this caller must not fetch.
+
+    A single statement, so two web workers can't both get a claim. If the
+    fetch then fails, pass the claim to release_sam_fetch().
+    """
+    try:
+        row = _update_fetch_state("""
+            INSERT INTO sam_fetch_state AS s (id, last_fetch_at) VALUES (1, NOW())
+            ON CONFLICT (id) DO UPDATE
+                SET previous_fetch_at = s.last_fetch_at, last_fetch_at = NOW()
+                WHERE s.last_fetch_at IS NULL
+                   OR s.last_fetch_at <= NOW() - make_interval(hours => %s)
+            RETURNING last_fetch_at
+        """, (SAM_MIN_FETCH_INTERVAL_HOURS,))
+    except Exception as e:
+        logger.error(f"Could not check the last SAM.gov fetch time, not fetching: {e}")
+        return None
+    return row[0] if row else None
+
+
+def release_sam_fetch(claim):
+    """Undo a claim whose fetch failed, unless a newer fetch was recorded since."""
+    try:
+        _update_fetch_state(
+            "UPDATE sam_fetch_state SET last_fetch_at = previous_fetch_at WHERE last_fetch_at = %s",
+            (claim,),
+        )
+    except Exception as e:
+        logger.error(f"Could not release the SAM.gov fetch claim: {e}")
+
+
+def record_sam_fetch():
+    """
+    Record that SAM.gov was fetched just now, whatever the previous time. For
+    the daily job. Errors are only logged, so they can't stop the alerts.
+    """
+    try:
+        _update_fetch_state("""
+            INSERT INTO sam_fetch_state (id, last_fetch_at) VALUES (1, NOW())
+            ON CONFLICT (id) DO UPDATE SET last_fetch_at = NOW()
+        """)
+    except Exception as e:
+        logger.error(f"Could not record the SAM.gov fetch time: {e}")
 
 
 def save_opportunities(opportunities):
