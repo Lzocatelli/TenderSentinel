@@ -21,11 +21,35 @@ logger = logging.getLogger("tendersentinel.alertas")
 
 def send_email(recipient, subject, body):
     """
-    Sends email using, in order of priority:
-    1) Amazon SES (recommended for production)
-    2) SendGrid API
-    3) Gmail SMTP fallback (local use)
+    Sends email with the first provider that is configured:
+    1) Resend
+    2) Amazon SES
+    3) SendGrid API
+    4) Gmail SMTP (local use; Railway blocks SMTP below the Pro plan)
+
+    A failed send is not retried with the next provider: after a timeout the
+    email may have gone out already, and the client would get it twice.
     """
+    resend_key = os.getenv("RESEND_API_KEY")
+    resend_from = os.getenv("RESEND_FROM_EMAIL")
+
+    if resend_key and resend_from:
+        try:
+            resp = requests.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {resend_key}"},
+                json={"from": resend_from, "to": [recipient], "subject": subject, "html": body},
+                timeout=10,
+            )
+            if resp.status_code == 200:
+                logger.info(f"Email sent to {recipient} via Resend")
+                return True
+            logger.error(f"Resend error: {resp.status_code} — {resp.text}")
+            return False
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Resend exception: {e}")
+            return False
+
     ses_from = os.getenv("SES_FROM_EMAIL")
 
     if ses_from:
