@@ -2,7 +2,7 @@ import html
 import logging
 from datetime import datetime, timedelta, timezone
 
-from app.config import BASE_URL, EMAIL_BANNER
+from app.config import BASE_URL, EMAIL_BANNER, open_for_bids_filter
 from app.database import get_connection, release_connection
 from app.alertas import send_email
 from app.score import calculate_score
@@ -116,13 +116,15 @@ def _build_report_email(client_name, opportunities, top5, total_value):
 def _send_client_report(cur, client, since):
     """Sends one client's report. Returns False if there was nothing to report."""
     client_id, name, email, keywords = client
-    cur.execute("""
+    frag, non_competitive = open_for_bids_filter()
+    cur.execute(f"""
         SELECT l.sam_id, l.orgao, l.objeto, l.valor, l.data_publicacao, l.link, ae.enviado_em
         FROM alertas_enviados ae
         JOIN licitacoes l ON l.id = ae.licitacao_id
-        WHERE ae.cliente_id = %s AND ae.enviado_em >= %s
+        WHERE ae.cliente_id = %s AND ae.enviado_em >= %s AND {frag}
+          AND (l.deadline IS NULL OR l.deadline >= CURRENT_DATE)
         ORDER BY ae.enviado_em DESC
-    """, (client_id, since))
+    """, (client_id, since, non_competitive))
     rows = cur.fetchall()
 
     if not rows:

@@ -77,8 +77,8 @@ def fetch_opportunities(date_from=None, date_to=None):
 
     SAM.gov caps a response at PAGE_SIZE records and reports the full match
     count in `totalRecords`. Busy days exceed that cap, so this walks `offset`
-    until every page has been read — otherwise everything past the first page
-    is silently dropped and the database holds a truncated sample.
+    until every page has been read. `offset` is the page number (0, 1, 2...),
+    not the number of records to skip: a wrong value returns an empty page.
     """
     if not date_from:
         date_from = (date.today() - timedelta(days=1)).strftime("%m/%d/%Y")
@@ -95,13 +95,12 @@ def fetch_opportunities(date_from=None, date_to=None):
     total_records = None
 
     for page in range(MAX_PAGES):
-        offset = page * PAGE_SIZE
         data = _fetch_page({
             "api_key": api_key,
             "postedFrom": date_from,
             "postedTo": date_to,
             "limit": PAGE_SIZE,
-            "offset": offset,
+            "offset": page,
         })
 
         page_results = data.get("opportunitiesData") or []
@@ -120,10 +119,10 @@ def fetch_opportunities(date_from=None, date_to=None):
 
         # Be gentle with the API between pages.
         time.sleep(1)
-    else:
+
+    if total_records is not None and len(results) < total_records:
         logger.warning(
-            f"Stopped paginating at MAX_PAGES ({MAX_PAGES}); "
-            f"{len(results)} fetched, API reported {total_records}"
+            f"Incomplete SAM.gov fetch: got {len(results)} of {total_records} opportunities"
         )
 
     logger.info(f"Fetched {len(results)} opportunities from SAM.gov")

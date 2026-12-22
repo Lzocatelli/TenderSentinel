@@ -203,16 +203,17 @@ NOTICE_TYPE_LABELS = {
 def open_for_bids_filter():
     """
     SQL fragment (and its one param) that excludes known non-competitive
-    notice types from a `licitacoes` query. `notice_type` only exists on that
-    table, so this is safe to drop into any query touching it regardless of
-    alias or joins.
+    notice types from a `licitacoes` query, plus the rows left over from when
+    the project read Brazil's PNCP portal (they have no `sam_id`). Both columns
+    only exist on that table, so this is safe to drop into any query touching
+    it regardless of alias or joins.
 
     Usage:
         frag, non_competitive = open_for_bids_filter()
         cur.execute(f"SELECT ... WHERE ... AND {frag}", [*other_params, non_competitive])
     """
     return (
-        "(notice_type IS NULL OR NOT (notice_type = ANY(%s)))",
+        "(sam_id IS NOT NULL AND (notice_type IS NULL OR NOT (notice_type = ANY(%s))))",
         list(NON_COMPETITIVE_NOTICE_TYPES),
     )
 
