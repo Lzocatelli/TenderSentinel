@@ -87,8 +87,9 @@ def fetch_opportunities(date_from=None, date_to=None):
 
     api_key = os.getenv("SAM_API_KEY")
     if not api_key:
-        logger.error("SAM_API_KEY not set")
-        return []
+        # Raise, don't return []: that looks like "no new opportunities today"
+        # and the daily job would report success without ever searching.
+        raise RuntimeError("SAM_API_KEY not set")
 
     results = []
     total_records = None

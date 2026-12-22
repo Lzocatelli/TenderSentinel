@@ -1,4 +1,4 @@
-"""The SAM.gov key must never reach error messages (they are logged and emailed)."""
+"""How the scraper handles the SAM.gov key: never leaked in errors, never silently missing."""
 import os
 import traceback
 import unittest
@@ -43,6 +43,16 @@ class TestApiKeyNotLeaked(unittest.TestCase):
         text = self.failure_text(return_value=Mock(status_code=403, text=f"Invalid key {KEY}"))
         self.assert_no_key(text)
         self.assertIn("status 403: Invalid key ***", text)
+
+
+class TestMissingApiKey(unittest.TestCase):
+    def test_raises_without_calling_sam(self):
+        for env in ({}, {"SAM_API_KEY": ""}):
+            with patch.dict(os.environ, env, clear=True), \
+                    patch.object(scraper.requests, "get") as get:
+                with self.assertRaisesRegex(RuntimeError, "SAM_API_KEY not set"):
+                    scraper.fetch_opportunities()
+                get.assert_not_called()
 
 
 if __name__ == "__main__":
