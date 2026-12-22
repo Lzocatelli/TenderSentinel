@@ -8,15 +8,15 @@
     <p class="text-on-surface-variant mb-10">Complete your profile to get personalized match scores on every opportunity.</p>
 
     <!-- Step Indicator -->
-    <div class="flex items-center gap-2 mb-10 font-label text-sm">
+    <div class="flex flex-wrap items-center gap-2 mb-10 font-label text-sm">
         <button onclick="showStep(1)" id="step-btn-1" class="px-4 py-2 rounded bg-primary text-white font-semibold">1. Company</button>
-        <span class="text-outline">&rarr;</span>
+        <span class="hidden sm:inline text-outline">&rarr;</span>
         <button onclick="showStep(2)" id="step-btn-2" class="px-4 py-2 rounded bg-surface-container text-on-surface-variant font-semibold">2. NAICS</button>
-        <span class="text-outline">&rarr;</span>
+        <span class="hidden sm:inline text-outline">&rarr;</span>
         <button onclick="showStep(3)" id="step-btn-3" class="px-4 py-2 rounded bg-surface-container text-on-surface-variant font-semibold">3. Certs</button>
-        <span class="text-outline">&rarr;</span>
+        <span class="hidden sm:inline text-outline">&rarr;</span>
         <button onclick="showStep(4)" id="step-btn-4" class="px-4 py-2 rounded bg-surface-container text-on-surface-variant font-semibold">4. Keywords</button>
-        <span class="text-outline">&rarr;</span>
+        <span class="hidden sm:inline text-outline">&rarr;</span>
         <button onclick="showStep(5)" id="step-btn-5" class="px-4 py-2 rounded bg-surface-container text-on-surface-variant font-semibold">5. Past Perf.</button>
     </div>
 
@@ -106,7 +106,7 @@
         <p class="text-on-surface-variant text-sm mb-4">Add keywords that describe your services. Adjust weight (0.1-2.0) to boost or reduce importance.</p>
         <div id="keywords-list" class="space-y-3 mb-4"></div>
         <div class="flex gap-2">
-            <input type="text" id="new-keyword" placeholder="e.g. cloud computing" class="border border-outline-variant rounded px-3 py-2 font-body flex-1"/>
+            <input type="text" id="new-keyword" placeholder="e.g. cloud computing" class="border border-outline-variant rounded px-3 py-2 font-body flex-1 min-w-0"/>
             <input type="number" id="new-keyword-weight" value="1.0" min="0.1" max="2.0" step="0.1" class="border border-outline-variant rounded px-3 py-2 font-body w-20"/>
             <button onclick="addKeyword()" class="px-4 py-2 bg-surface-container text-on-surface font-label text-sm font-semibold rounded hover:bg-surface-container-high">Add</button>
         </div>

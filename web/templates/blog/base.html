@@ -48,10 +48,19 @@
         <div class="hidden md:flex items-center gap-8">
             <a href="/blog" class="font-label text-sm font-semibold text-secondary uppercase tracking-widest">Blog</a>
             <a href="/#planos" class="font-label text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">Pricing</a>
+            {% if current_user.is_authenticated %}
+            <a href="/dashboard" class="font-label text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">Dashboard</a>
+            <a href="/logout" class="px-4 py-2 bg-primary text-white font-headline font-bold text-sm rounded hover:opacity-90 transition-opacity">Sign out</a>
+            {% else %}
             <a href="/login" class="font-label text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">Sign in</a>
             <a href="/signup" class="px-4 py-2 bg-primary text-white font-headline font-bold text-sm rounded hover:opacity-90 transition-opacity">Start Free Trial</a>
+            {% endif %}
         </div>
+        {% if current_user.is_authenticated %}
+        <a href="/dashboard" class="md:hidden px-4 py-2 bg-primary text-white font-headline font-bold text-sm rounded">Dashboard</a>
+        {% else %}
         <a href="/signup" class="md:hidden px-4 py-2 bg-primary text-white font-headline font-bold text-sm rounded">Start Free</a>
+        {% endif %}
     </div>
 </nav>
 
@@ -63,14 +72,18 @@
 <footer class="bg-slate-950 text-white py-12 px-6 border-t border-slate-800 mt-24">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
         <div>
-            <div class="font-headline font-bold text-lg mb-1">Tender<span class="text-secondary-container">Sentinel</span></div>
+            <div class="font-headline font-bold text-lg mb-1">Tender<span class="text-secondary-fixed-dim">Sentinel</span></div>
             <div class="font-label text-xs text-slate-400">Smart Federal Contract Monitor</div>
         </div>
         <div class="flex gap-8 font-label text-sm text-slate-400">
             <a href="/blog" class="hover:text-white transition-colors">Blog</a>
             <a href="/#planos" class="hover:text-white transition-colors">Pricing</a>
+            {% if current_user.is_authenticated %}
+            <a href="/dashboard" class="hover:text-white transition-colors">Dashboard</a>
+            {% else %}
             <a href="/signup" class="hover:text-white transition-colors">Sign Up</a>
             <a href="/login" class="hover:text-white transition-colors">Sign In</a>
+            {% endif %}
         </div>
         <div class="font-label text-xs text-slate-400">&copy; {{ now.year }} TenderSentinel. All rights reserved.</div>
     </div>

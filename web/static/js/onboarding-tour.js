@@ -65,7 +65,7 @@
             if (!ring) {
                 ring = document.createElement('div');
                 ring.style.cssText = 'position:fixed;z-index:9998;pointer-events:none;' +
-                    'border-radius:12px;border:2px solid #fc7218;' +
+                    'border-radius:12px;border:2px solid #ffbf73;' +
                     'transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease;';
                 document.body.appendChild(ring);
             }
@@ -74,12 +74,12 @@
             // Box-shadow spotlight: a huge shadow cast from the (rounded)
             // ring itself dims the rest of the page, so the cutout follows
             // the same border-radius as the ring — no square corners.
-            ring.style.boxShadow = '0 0 0 9999px rgba(15,23,42,.6), 0 0 0 3px rgba(252,114,24,.25) inset';
+            ring.style.boxShadow = '0 0 0 9999px rgba(20,23,28,.6), 0 0 0 3px rgba(255,191,115,.25) inset';
 
             if (!tooltip) {
                 tooltip = document.createElement('div');
                 tooltip.style.cssText = 'position:fixed;z-index:9999;max-width:300px;' +
-                    'background:#131b2e;color:#ffffff;padding:16px 18px;border-radius:12px;' +
+                    'background:#171b22;color:#ffffff;padding:16px 18px;border-radius:12px;' +
                     'font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;' +
                     'box-shadow:0 10px 40px rgba(0,0,0,.35);';
                 document.body.appendChild(tooltip);
@@ -87,14 +87,14 @@
 
             var isLast = i === visibleSteps.length - 1;
             tooltip.innerHTML =
-                '<div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fc7218;margin-bottom:6px;">' +
+                '<div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ffbf73;margin-bottom:6px;">' +
                     'Step ' + (i + 1) + ' of ' + visibleSteps.length +
                 '</div>' +
                 '<div style="font-size:14px;font-weight:700;margin-bottom:6px;">' + step.title + '</div>' +
                 '<div style="font-size:13px;line-height:1.5;color:#cbd5e1;margin-bottom:14px;">' + step.text + '</div>' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">' +
                     '<button type="button" data-action="skip" style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;padding:0;">Skip tour</button>' +
-                    '<button type="button" data-action="next" style="background:#fc7218;border:none;color:#ffffff;font-weight:700;font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer;">' +
+                    '<button type="button" data-action="next" style="background:#ffbf73;border:none;color:#14171c;font-weight:700;font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer;">' +
                         (isLast ? 'Got it!' : 'Next') +
                     '</button>' +
                 '</div>';
