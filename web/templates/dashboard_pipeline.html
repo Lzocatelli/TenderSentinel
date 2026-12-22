@@ -101,7 +101,7 @@ function oppCard(raw) {
             <button onclick="decide(${opp.id},'go',this)" class="px-3 py-1.5 rounded font-label text-xs font-semibold ${opp.decision === 'go' ? 'bg-green-600 text-white' : 'bg-green-50 text-green-700 hover:bg-green-100'}">GO</button>
             <button onclick="decide(${opp.id},'consider',this)" class="px-3 py-1.5 rounded font-label text-xs font-semibold ${opp.decision === 'consider' ? 'bg-yellow-500 text-white' : 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100'}">CONSIDER</button>
             <button onclick="decide(${opp.id},'skip',this)" class="px-3 py-1.5 rounded font-label text-xs font-semibold ${opp.decision === 'skip' ? 'bg-slate-600 text-white' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}">SKIP</button>
-            ${opp.link ? `<a href="${opp.link}" target="_blank" class="ml-auto font-label text-xs text-secondary hover:underline">View on SAM.gov &rarr;</a>` : ''}
+            ${opp.link ? `<a href="${opp.link}" target="_blank" rel="noopener" class="ml-auto font-label text-xs text-secondary hover:underline">View on SAM.gov &rarr;</a>` : ''}
         </div>
     </div>`;
 }

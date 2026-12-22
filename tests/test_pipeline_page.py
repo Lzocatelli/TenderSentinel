@@ -48,6 +48,10 @@ class TestPipelineBatches(unittest.TestCase):
         self.assertIn("Unclassified (60)", html)
         self.assertIn("Show 25 more (25 of 60 shown)", html)
 
+    def test_sam_link_has_noopener(self):
+        html = self.render({"go": [{"id": 1, "title": "T", "link": "https://sam.gov/opp/1"}]})
+        self.assertIn('href="https://sam.gov/opp/1" target="_blank" rel="noopener"', html)
+
     def test_no_button_when_everything_fits(self):
         html = self.render({"go": self.opps[:25]})
         self.assertEqual(html.count("<h3"), 25)

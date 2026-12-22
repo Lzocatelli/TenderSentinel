@@ -37,7 +37,7 @@ from app.database import create_tables, get_connection, release_connection
 from app.score import calculate_score
 from app.services.opportunity_agent import format_opportunities_slack, get_recent_opportunities
 from app.slack import verify_slack_signature
-from app.utils import format_currency, keyword_limit, safe_url
+from app.utils import csv_safe, format_currency, keyword_limit, safe_url
 
 load_dotenv(override=False)
 
@@ -876,7 +876,10 @@ def export_csv():
     writer.writerow(["Agency", "Title", "Value (USD)", "Posted Date", "Link", "State"])
     for row in rows:
         agency, title, value, posted, link, state = row
-        writer.writerow([agency, title, format_currency(value), posted, link, state or ""])
+        writer.writerow([
+            csv_safe(agency), csv_safe(title), format_currency(value), posted,
+            csv_safe(link), csv_safe(state),
+        ])
 
     return Response(
         output.getvalue(),

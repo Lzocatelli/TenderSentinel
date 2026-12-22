@@ -41,6 +41,18 @@ class TestFormatOpportunitiesSlack(unittest.TestCase):
         text = format_opportunities_slack(opps)
         self.assertIn("Untitled", text)
 
+    def test_external_text_cannot_create_links_or_mentions(self):
+        opps = [{"title": "R&D <https://evil.example|View on SAM.gov>", "agency": "<!channel>",
+                 "value": None, "link": "https://sam.gov/x?a=1&b=2|Fake>"}]
+        text = format_opportunities_slack(opps)
+        self.assertIn("R&amp;D &lt;https://evil.example|View on SAM.gov&gt;", text)
+        self.assertIn("&lt;!channel&gt;", text)
+        self.assertIn("<https://sam.gov/x?a=1&amp;b=2%7CFake&gt;|View on SAM.gov>", text)
+
+    def test_non_http_link_is_dropped(self):
+        opps = [{"title": "T", "agency": "A", "value": None, "link": "javascript:alert(1)"}]
+        self.assertNotIn("View on SAM.gov", format_opportunities_slack(opps))
+
 
 if __name__ == "__main__":
     unittest.main()
