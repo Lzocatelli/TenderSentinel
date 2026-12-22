@@ -2,6 +2,7 @@ import logging
 import os
 import time
 from datetime import date, timedelta
+from urllib.parse import quote_plus
 
 import requests
 from dotenv import load_dotenv
@@ -22,8 +23,21 @@ PAGE_SIZE = 1000
 MAX_PAGES = 50
 
 
+def _hide_key(text, api_key):
+    """Removes the API key from text that ends up in logs and admin emails."""
+    for form in (api_key, quote_plus(api_key)):
+        text = text.replace(form, "***")
+    return text
+
+
 def _fetch_page(params):
-    """Fetch a single page, retrying timeouts. Returns the parsed JSON body."""
+    """Fetch a single page, retrying timeouts. Returns the parsed JSON body.
+
+    The key travels in the URL, and `requests` puts the URL in its error
+    messages. Errors are re-raised with the key hidden, and with `from None`
+    because a traceback would otherwise print the original error too.
+    """
+    api_key = params["api_key"]
     for attempt in range(3):
         try:
             response = requests.get(SAM_API_URL, params=params, timeout=30)
@@ -38,7 +52,8 @@ def _fetch_page(params):
             # the failure it is (see fetch_and_alert's admin email,
             # which only fires on a raised exception).
             raise RuntimeError(
-                f"SAM.gov returned status {response.status_code}: {response.text[:500]}"
+                f"SAM.gov returned status {response.status_code}: "
+                f"{_hide_key(response.text, api_key)[:500]}"
             )
 
         except requests.exceptions.Timeout:
@@ -46,7 +61,12 @@ def _fetch_page(params):
             if attempt < 2:
                 time.sleep(3)
             else:
-                raise RuntimeError("SAM.gov did not respond after 3 attempts")
+                raise RuntimeError("SAM.gov did not respond after 3 attempts") from None
+
+        except requests.exceptions.RequestException as e:
+            raise RuntimeError(
+                f"SAM.gov request failed ({type(e).__name__}): {_hide_key(str(e), api_key)}"
+            ) from None
 
     return {}
 
