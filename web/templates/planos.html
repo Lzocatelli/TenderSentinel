@@ -20,10 +20,10 @@
 <link href="{{ url_for('static', filename='css/tailwind.css') }}" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=Work+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <noscript>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=Work+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet"/>
 </noscript>
 <style>
@@ -35,7 +35,7 @@ body { font-family: 'Work Sans', sans-serif; }
 
 <nav class="fixed top-0 w-full z-50 bg-navy/95 backdrop-blur border-b border-white/10">
     <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="/" class="font-headline font-black text-xl text-white tracking-tight">Tender<span class="text-gold">Sentinel</span></a>
+        <a href="/" class="font-headline font-bold text-xl text-white tracking-tight">Tender<span class="text-gold">Sentinel</span></a>
         <div class="flex items-center gap-5">
             <a href="/dashboard" class="text-sm text-white/70 hover:text-white transition-colors font-label">Dashboard</a>
             {% if cliente %}<span class="text-white/60 text-sm font-label">{{ cliente.nome }}</span>{% endif %}
@@ -47,7 +47,7 @@ body { font-family: 'Work Sans', sans-serif; }
 <main class="pt-24 pb-16 px-4">
     <div class="max-w-5xl mx-auto">
         <div class="text-center mb-12">
-            <h1 class="font-headline font-black text-4xl text-navy mb-3">Choose your plan</h1>
+            <h1 class="font-headline font-bold text-4xl text-navy mb-3">Choose your plan</h1>
             <p class="text-slate-500 font-body">7-day free trial on all plans. Cancel anytime.</p>
             {% if cliente.plano %}
             <p class="mt-3 text-sm text-slate-500 font-label">
@@ -67,7 +67,7 @@ body { font-family: 'Work Sans', sans-serif; }
                 {% endif %}
                 <p class="font-label font-semibold text-slate-500 text-sm uppercase tracking-widest mb-2">Basic</p>
                 <div class="mb-2">
-                    <span class="font-headline font-black text-4xl text-navy">$79</span>
+                    <span class="font-headline font-bold text-4xl text-navy">$79</span>
                     <span class="text-slate-500 text-sm font-body">/mo</span>
                 </div>
                 <p class="text-xs text-slate-500 font-label mb-5">For solo contractors getting started with federal procurement</p>
@@ -112,7 +112,7 @@ body { font-family: 'Work Sans', sans-serif; }
                 </div>
                 <p class="font-label font-semibold text-white/50 text-sm uppercase tracking-widest mb-2">Professional</p>
                 <div class="mb-2">
-                    <span class="font-headline font-black text-4xl text-white">$179</span>
+                    <span class="font-headline font-bold text-4xl text-white">$179</span>
                     <span class="text-white/60 text-sm font-body">/mo</span>
                 </div>
                 <p class="text-xs text-white/60 font-label mb-5">Full procurement intelligence for serious GovCon competitors</p>
@@ -159,7 +159,7 @@ body { font-family: 'Work Sans', sans-serif; }
                 </div>
                 <p class="font-label font-semibold text-slate-500 text-sm uppercase tracking-widest mb-2">Agency</p>
                 <div class="mb-2">
-                    <span class="font-headline font-black text-2xl text-slate-500">Pricing coming soon</span>
+                    <span class="font-headline font-bold text-2xl text-slate-500">Pricing coming soon</span>
                 </div>
                 <p class="text-xs text-slate-500 font-label mb-5">For GovCon consultancies and teams managing multiple pursuits</p>
                 <ul class="space-y-3 mb-8 flex-1">
