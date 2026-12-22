@@ -28,10 +28,10 @@
 <link href="{{ url_for('static', filename='css/tailwind.css') }}" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=Work+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <noscript>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=Work+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 </noscript>
 <style>
@@ -41,7 +41,7 @@
     }
     .pulse-dot {
         width: 8px; height: 8px;
-        background-color: #9f4200;
+        background-color: #7a4a00;
         border-radius: 50%;
         display: inline-block;
         position: relative;
@@ -51,7 +51,7 @@
         position: absolute;
         width: 100%; height: 100%;
         top: 0; left: 0;
-        background-color: #9f4200;
+        background-color: #7a4a00;
         border-radius: 50%;
         z-index: -1;
         opacity: 0.7;
@@ -74,7 +74,7 @@
     .reveal-delay-3 { transition-delay: 0.3s; }
 
     #contador { transition: transform 0.3s ease, color 0.3s ease; }
-    #contador.bump { transform: scale(1.08); color: #fc7218; }
+    #contador.bump { transform: scale(1.08); color: #b86800; }
 
     html { scroll-behavior: smooth; }
 
@@ -82,31 +82,63 @@
        Sequential encoding: one hue (the brand orange), light -> dark, so the
        colour reads as magnitude. Steps are the site's own orange tokens.
        States with no tracked activity are deliberately OUTSIDE the ramp — a
-       cool near-surface fill — so "no data" never reads as "a little". */
-    .us-state {
-        fill: #eff4ff;
+       cool near-surface fill — so "no data" never reads as "a little".
+
+       Each state is a <path> ("base", the shadow/footprint) plus a <use>
+       instance of it ("top") that JS lifts via the --h custom property — a
+       2D vertical offset + drop-shadow, not real CSS 3D. An actual rotateX()
+       scene on these paths was tried and rendered flat (SVG's own 3D-
+       transform compositing is unreliable across engines); the 2D lift is
+       what actually renders, reads as "extruded" at a glance, and is cheap:
+       no new JS dependency. --h is 0 for a no-data state, so its base and
+       top sit exactly on top of each other — a flat fill, same as before. */
+    .st-base, .st-top {
+        fill: #eef0f3;
+        stroke-linejoin: round;
+    }
+    .st-base { stroke: none; }
+    .st-top {
         stroke: #ffffff;
         stroke-width: 1;
-        stroke-linejoin: round;
-        transition: fill 0.25s ease;
+        transform: translateY(calc(var(--h, 0) * -1px));
+        transform-box: fill-box;
+        transition: transform 0.25s ease, filter 0.25s ease;
+        /* Purely visual: it moves, so it must never be what the pointer is
+           "over" — that's .st-base below, which never moves. Letting .st-top
+           catch pointer events meant the lift itself could carry the cursor
+           out from under a mid-tap finger, firing a real mouseleave that
+           immediately undid what the tap had just opened. */
+        pointer-events: none;
     }
-    .us-state[data-bin="1"] { fill: #ffdbcb; }
-    .us-state[data-bin="2"] { fill: #ffb692; }
-    .us-state[data-bin="3"] { fill: #fc7218; }
-    .us-state[data-bin="4"] { fill: #9f4200; }
+    .st-group[data-bin="1"] .st-base { fill: #c9a36f; }
+    .st-group[data-bin="1"] .st-top  { fill: #ffe3bf; }
+    .st-group[data-bin="2"] .st-base { fill: #8f5c1a; }
+    .st-group[data-bin="2"] .st-top  { fill: #ffbf73; }
+    .st-group[data-bin="3"] .st-base { fill: #5c3300; }
+    .st-group[data-bin="3"] .st-top  { fill: #b86800; }
+    .st-group[data-bin="4"] .st-base { fill: #2e1800; }
+    .st-group[data-bin="4"] .st-top  { fill: #7a4a00; }
 
-    /* The hovered/focused mark lifts so the reader sees it respond. */
-    .us-state.state-active {
-        stroke: #131b2e;
-        stroke-width: 2;
-    }
-    .us-state[data-bin]:focus-visible {
-        outline: none;
-        stroke: #131b2e;
-        stroke-width: 2.5;
-    }
-    .us-state[data-bin] {
+    /* Only a state with tracked activity casts a shadow or responds at all —
+       an inert, no-data state stays perfectly flat. Driven by the same
+       .state-active class JS applies for the readout panel (not bare
+       :hover/:focus-visible) so a touch tap — which doesn't reliably keep
+       a CSS :hover state across mobile browsers — lifts the state exactly
+       in sync with the panel that names it. */
+    .st-group[data-bin] {
         cursor: pointer;
+    }
+    .st-group[data-bin] .st-top {
+        filter: drop-shadow(0 3px 3px rgba(20, 15, 5, 0.35));
+    }
+    .st-group.state-active .st-top {
+        transform: translateY(calc((var(--h, 0) + 4) * -1px));
+        filter: drop-shadow(0 6px 6px rgba(20, 15, 5, 0.45)) brightness(1.08);
+    }
+    .st-group[data-bin]:focus-visible .st-top {
+        outline: none;
+        stroke: #171b22;
+        stroke-width: 2.5;
     }
 
     #map-readout.readout-visible {
@@ -119,7 +151,7 @@
 <!-- Nav -->
 <nav class="fixed top-0 w-full z-50 bg-white/70 backdrop-blur-md shadow-sm">
 <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
-    <div class="text-xl font-black tracking-tighter text-slate-950 font-headline">TenderSentinel</div>
+    <div class="text-xl font-bold tracking-tighter text-slate-950 font-headline">TenderSentinel</div>
     <div class="hidden md:flex items-center space-x-8">
         <a class="font-headline font-bold tracking-tight text-sm uppercase text-orange-700 border-b-2 border-orange-700 pb-1" href="#how">How it Works</a>
         <a class="font-headline font-bold tracking-tight text-sm uppercase text-slate-600 hover:text-slate-900 transition-colors" href="#planos">Pricing</a>
@@ -146,7 +178,7 @@
             <span class="pulse-dot"></span>
             <span class="font-label text-xs uppercase tracking-widest text-on-primary-container">Live Intelligence Feed Active</span>
         </div>
-        <h1 class="reveal reveal-delay-1 font-headline text-5xl md:text-7xl font-black tracking-tighter text-white mb-6 leading-[1.1]">
+        <h1 class="reveal reveal-delay-1 font-headline text-5xl md:text-7xl font-bold tracking-tighter text-white mb-6 leading-[1.1]">
             Dominate the <span class="text-secondary-container">US Government</span> Contract Market.
         </h1>
         <p class="reveal reveal-delay-2 font-body text-lg md:text-xl text-white/90 mb-10 max-w-2xl leading-relaxed">
@@ -202,7 +234,7 @@
 <section class="py-16 bg-surface-container-low border-y border-outline-variant/10">
 <div class="max-w-5xl mx-auto px-6">
     <div class="text-center mb-10 reveal">
-        <h2 class="font-headline text-3xl font-extrabold tracking-tight mb-3">See it happening live.</h2>
+        <h2 class="font-headline text-3xl font-bold tracking-tight mb-3">See it happening live.</h2>
         <p class="text-on-surface-variant text-lg max-w-2xl mx-auto">
             Every federal opportunity we've tracked, by place of performance.
             <span id="map-total-line" class="block mt-2 font-label text-sm text-on-surface-variant/80"></span>
@@ -210,7 +242,7 @@
     </div>
     <div class="relative w-full aspect-[1.8/1] max-w-4xl mx-auto overflow-hidden rounded-xl bg-white border border-outline-variant/20 shadow-lg reveal reveal-delay-1">
         <div class="relative z-10 w-full h-full flex items-center justify-center p-2 sm:p-6 md:p-10">
-            <svg id="live-map-svg" class="w-full h-full" viewbox="0 0 1000 600" aria-labelledby="live-map-title">
+            <svg id="live-map-svg" class="w-full h-full overflow-visible" viewbox="0 0 1000 600" aria-labelledby="live-map-title">
                 <title id="live-map-title">Choropleth map of the United States shading each state by how many federal opportunities we have tracked there</title>
                 {% include "partials/_us_map_states.html" %}
             </svg>
@@ -219,7 +251,7 @@
              top-left corner so it never covers the state being read and never
              needs edge-flip logic. Mirrored by aria-live for screen readers. -->
         <div id="map-readout" class="absolute top-4 left-4 z-20 pointer-events-none opacity-0 transition-opacity duration-200 bg-primary-container text-white px-4 py-3 rounded-lg shadow-xl border border-white/10 min-w-[9rem]" aria-live="polite">
-            <p id="map-readout-value" class="font-headline text-2xl font-black leading-none"></p>
+            <p id="map-readout-value" class="font-headline text-2xl font-bold leading-none"></p>
             <p id="map-readout-label" class="font-body text-xs text-white/80 mt-1"></p>
             <p id="map-readout-naics" class="font-label text-[10px] text-secondary-fixed-dim mt-2"></p>
         </div>
@@ -245,7 +277,7 @@
 <section class="py-12 bg-surface-container-low border-y border-outline-variant/10">
 <div class="max-w-7xl mx-auto px-6 text-center">
     <p class="reveal font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant mb-4">Active Contracts on SAM.gov Right Now</p>
-    <p id="contador" class="font-headline text-5xl font-black tracking-tighter text-secondary">{{ total_hoje }}</p>
+    <p id="contador" class="font-headline text-5xl font-bold tracking-tighter text-secondary">{{ total_hoje }}</p>
     <p class="reveal reveal-delay-1 font-label text-xs text-on-surface-variant mt-2 uppercase tracking-wider">opportunities monitored automatically</p>
 </div>
 </section>
@@ -254,7 +286,7 @@
 <section class="py-24 bg-surface" id="how">
 <div class="max-w-7xl mx-auto px-6">
     <div class="max-w-3xl mb-16 reveal">
-        <h2 class="font-headline text-4xl font-extrabold tracking-tight mb-4">Precision Procurement.</h2>
+        <h2 class="font-headline text-4xl font-bold tracking-tight mb-4">Precision Procurement.</h2>
         <p class="text-on-surface-variant text-lg">Our systematic approach eliminates the noise of the public sector, delivering only the contracts that align with your capabilities.</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
@@ -370,7 +402,7 @@
 <section class="py-24 bg-surface" id="planos">
 <div class="max-w-7xl mx-auto px-6">
     <div class="text-center mb-12 reveal">
-        <h2 class="font-headline text-4xl font-extrabold tracking-tight mb-4">Flexible Intelligence Packages.</h2>
+        <h2 class="font-headline text-4xl font-bold tracking-tight mb-4">Flexible Intelligence Packages.</h2>
         <p class="text-on-surface-variant max-w-2xl mx-auto">7-day free trial on all plans. Cancel anytime.</p>
 
         <!-- Billing toggle -->
@@ -392,7 +424,7 @@
         <div class="bg-surface-container-low rounded-xl p-8 border border-transparent hover:border-outline-variant/30 transition-all reveal reveal-delay-1">
             <div class="font-label text-xs uppercase font-bold text-on-surface-variant mb-2">Basic</div>
             <div class="mb-6">
-                <span class="font-headline text-4xl font-black price-display" data-monthly="$79" data-annual="$63">$79</span>
+                <span class="font-headline text-4xl font-bold price-display" data-monthly="$79" data-annual="$63">$79</span>
                 <span class="text-on-surface-variant font-label text-sm">/mo</span>
                 <span class="annual-note hidden text-xs text-secondary font-label ml-1">billed $756/yr</span>
             </div>
@@ -410,9 +442,9 @@
             <div class="absolute top-0 right-0 bg-secondary text-white font-label text-[10px] font-bold py-1 px-4 rounded-bl-lg">MOST POPULAR</div>
             <div class="font-label text-xs uppercase font-bold text-on-primary-container mb-2">Professional</div>
             <div class="mb-6">
-                <span class="font-headline text-4xl font-black price-display" data-monthly="$179" data-annual="$143">$179</span>
+                <span class="font-headline text-4xl font-bold price-display" data-monthly="$179" data-annual="$143">$179</span>
                 <span class="text-on-primary-container font-label text-sm">/mo</span>
-                <span class="annual-note hidden text-xs font-label ml-1" style="color:#ffb692">billed $1,716/yr</span>
+                <span class="annual-note hidden text-xs font-label ml-1" style="color:#ffbf73">billed $1,716/yr</span>
             </div>
             <p class="text-sm text-on-primary-container mb-8">For growing contractors pursuing national-scale opportunities.</p>
             <ul class="space-y-4 mb-8">
@@ -430,7 +462,7 @@
             <div class="absolute top-4 right-4 bg-surface-container-highest text-on-surface-variant font-label text-[10px] font-bold py-1 px-3 rounded-full uppercase tracking-widest">Coming Soon</div>
             <div class="font-label text-xs uppercase font-bold text-on-surface-variant mb-2">Agency</div>
             <div class="mb-6">
-                <span class="font-headline text-2xl font-black text-on-surface-variant">Pricing coming soon</span>
+                <span class="font-headline text-2xl font-bold text-on-surface-variant">Pricing coming soon</span>
             </div>
             <p class="text-sm text-on-surface-variant mb-8">Full-suite intelligence for primes and consulting firms.</p>
             <ul class="space-y-4 mb-8">
@@ -453,19 +485,19 @@
     <!-- Live metrics bar -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20 reveal">
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
-            <div class="font-headline text-4xl font-black text-primary mb-1">2,000+</div>
+            <div class="font-headline text-4xl font-bold text-primary mb-1">2,000+</div>
             <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Active opportunities<br>monitored daily</div>
         </div>
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
-            <div class="font-headline text-4xl font-black text-primary mb-1">50+</div>
+            <div class="font-headline text-4xl font-bold text-primary mb-1">50+</div>
             <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">NAICS sectors<br>covered</div>
         </div>
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
-            <div class="font-headline text-4xl font-black text-secondary mb-1">7</div>
+            <div class="font-headline text-4xl font-bold text-secondary mb-1">7</div>
             <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Set-aside types<br>scored automatically</div>
         </div>
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
-            <div class="font-headline text-4xl font-black text-secondary mb-1">9am</div>
+            <div class="font-headline text-4xl font-bold text-secondary mb-1">9am</div>
             <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Daily alerts<br>delivered</div>
         </div>
     </div>
@@ -477,7 +509,7 @@
                 <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
                 Early Access — Limited Spots
             </div>
-            <h2 class="font-headline text-3xl md:text-4xl font-black text-white mb-4 tracking-tight">Be among the first 100<br>contractors on TenderSentinel.</h2>
+            <h2 class="font-headline text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">Be among the first 100<br>contractors on TenderSentinel.</h2>
             <p class="text-on-primary-container text-lg">Early members lock in their plan price forever — no price hikes as we grow. We're currently in beta with a small group of federal contractors.</p>
         </div>
         <div class="flex flex-col items-center gap-4 shrink-0">
@@ -501,7 +533,7 @@
     <div class="flex items-end justify-between mb-12 reveal">
         <div>
             <div class="font-label text-xs uppercase tracking-widest text-secondary mb-2">GovCon Insights</div>
-            <h2 class="font-headline text-4xl font-black tracking-tight">Federal contracting,<br>demystified.</h2>
+            <h2 class="font-headline text-4xl font-bold tracking-tight">Federal contracting,<br>demystified.</h2>
         </div>
         <a href="/blog" class="hidden md:flex items-center gap-2 font-label text-sm font-semibold text-on-surface-variant hover:text-secondary transition-colors">
             View all articles <span class="material-symbols-outlined text-base">arrow_forward</span>
@@ -530,7 +562,7 @@
 <!-- Newsletter / CTA -->
 <section class="py-24 bg-primary text-white" id="newsletter">
 <div class="max-w-4xl mx-auto px-6 text-center">
-    <h2 class="font-headline text-4xl md:text-5xl font-black mb-6 tracking-tighter reveal">Weekly Contract Digest — <span class="text-secondary-container">free</span></h2>
+    <h2 class="font-headline text-4xl md:text-5xl font-bold mb-6 tracking-tighter reveal">Weekly Contract Digest — <span class="text-secondary-container">free</span></h2>
     <p class="text-on-primary-container text-lg mb-10 reveal reveal-delay-1">Every Monday at 9am, the best federal opportunities of the week delivered to your inbox.</p>
     <form method="POST" action="/newsletter/signup" class="reveal reveal-delay-2 flex flex-col sm:flex-row gap-4 justify-center max-w-xl mx-auto">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -629,8 +661,8 @@ setInterval(updateCounter, 5 * 60 * 1000);
 // Sequential encoding: states are shaded by how many opportunities we've tracked
 // there. Bin thresholds are computed server-side (quantiles) so the map and its
 // legend can never disagree.
-// Must mirror .us-state[data-bin="N"] in the stylesheet above.
-const BIN_COLORS = ['#ffdbcb', '#ffb692', '#fc7218', '#9f4200'];
+// Must mirror .st-group[data-bin="N"] in the stylesheet above.
+const BIN_COLORS = ['#ffe3bf', '#ffbf73', '#b86800', '#7a4a00'];
 
 function binFor(count, thresholds) {
     for (let i = 0; i < thresholds.length; i++) {
@@ -639,10 +671,21 @@ function binFor(count, thresholds) {
     return thresholds.length;
 }
 
-// Each generated state path carries its full name in a <title>, so that is the
-// single source of truth for labels — no parallel lookup table to drift.
+// Extrusion height in viewBox units, by bin rather than raw count. Real
+// states are tightly packed and wildly different sizes — unlike generic
+// chart bars, a height proportional to a raw (and sometimes huge) count
+// let a high-activity state's lifted face visually invade a neighbor's
+// territory. A small, fixed step per bin keeps the lift legible as "this
+// state is raised" without it reading as a different, overlapping state.
+const BIN_HEIGHTS = [5, 9, 13, 18];
+function heightFor(bin) {
+    return BIN_HEIGHTS[bin - 1] ?? 0;
+}
+
+// Each generated state group carries its full name in a <title>, so that is
+// the single source of truth for labels — no parallel lookup table to drift.
 function stateName(code) {
-    const title = document.querySelector('.us-state[data-state="' + code + '"] title');
+    const title = document.querySelector('.st-group[data-state="' + code + '"] title');
     return (title && title.textContent) || code;
 }
 
@@ -690,7 +733,7 @@ function renderLegend(thresholds) {
     none.className = 'flex items-center gap-1 ml-1';
     const noneSwatch = document.createElement('span');
     noneSwatch.className = 'inline-block w-4 h-3 rounded-sm border border-outline-variant/30';
-    noneSwatch.style.backgroundColor = '#eff4ff';
+    noneSwatch.style.backgroundColor = '#eef0f3';
     none.appendChild(noneSwatch);
     const noneText = document.createElement('span');
     noneText.className = 'font-label text-[10px] text-on-surface-variant';
@@ -741,28 +784,29 @@ function renderStateList(states, total, unknown) {
 }
 
 function clearActiveStates() {
-    document.querySelectorAll('.us-state.state-active')
+    document.querySelectorAll('.st-group.state-active')
         .forEach(el => el.classList.remove('state-active'));
     const readout = document.getElementById('map-readout');
     if (readout) readout.classList.remove('readout-visible');
 }
 
-function showStateTooltip(path) {
+function showStateTooltip(group) {
     const readout = document.getElementById('map-readout');
     if (!readout) return;
     clearActiveStates();
-    path.classList.add('state-active');
-    fillReadout(path.dataset.state, Number(path.dataset.count), path.dataset.topNaics || '');
+    group.classList.add('state-active');
+    fillReadout(group.dataset.state, Number(group.dataset.count), group.dataset.topNaics || '');
     readout.classList.add('readout-visible');
 }
 
 function paintChoropleth(payload) {
     const { states = [], thresholds = [], total = 0, unknown_state: unknown = 0 } = payload;
 
-    document.querySelectorAll('.us-state').forEach(el => {
+    document.querySelectorAll('.st-group').forEach(el => {
         el.removeAttribute('data-bin');
         el.removeAttribute('tabindex');
         el.removeAttribute('role');
+        el.style.removeProperty('--h');
         delete el.dataset.count;
         delete el.dataset.topNaics;
     });
@@ -770,16 +814,18 @@ function paintChoropleth(payload) {
     if (!states.length || !thresholds.length) return;
 
     states.forEach(s => {
-        const path = document.querySelector(`.us-state[data-state="${s.state}"]`);
-        if (!path) return;
-        path.dataset.bin = String(binFor(s.count, thresholds));
-        path.dataset.count = String(s.count);
-        if (s.top_naics) path.dataset.topNaics = s.top_naics;
+        const group = document.querySelector(`.st-group[data-state="${s.state}"]`);
+        if (!group) return;
+        const bin = binFor(s.count, thresholds);
+        group.dataset.bin = String(bin);
+        group.dataset.count = String(s.count);
+        if (s.top_naics) group.dataset.topNaics = s.top_naics;
+        group.style.setProperty('--h', String(heightFor(bin)));
         // Only states carrying data become focusable, so the landing page
         // doesn't add 51 tab stops. The list below covers every state.
-        path.setAttribute('tabindex', '0');
-        path.setAttribute('role', 'button');
-        path.setAttribute('aria-label',
+        group.setAttribute('tabindex', '0');
+        group.setAttribute('role', 'button');
+        group.setAttribute('aria-label',
             `${stateName(s.state)}: ${s.count} opportunities tracked`);
     });
 
@@ -789,19 +835,28 @@ function paintChoropleth(payload) {
 }
 
 function bindStateInteractions() {
-    document.querySelectorAll('.us-state[data-bin]').forEach(path => {
-        if (path.dataset.interactionBound) return;
-        path.dataset.interactionBound = 'true';
-        path.addEventListener('mouseenter', () => showStateTooltip(path));
-        path.addEventListener('mouseleave', clearActiveStates);
+    document.querySelectorAll('.st-group[data-bin]').forEach(group => {
+        if (group.dataset.interactionBound) return;
+        group.dataset.interactionBound = 'true';
+        group.addEventListener('mouseenter', () => showStateTooltip(group));
+        // A real mouse leaving the group should clear it — but a touch tap
+        // ALSO fires a synthetic mouseleave right after its click, to signal
+        // "no persistent hover on touch". Skip the clear when this group
+        // still holds focus: a plain hover-then-leave never focuses it, so
+        // this only suppresses the touch device's own synthetic mouseleave,
+        // not a real mouse leaving (verified: tap opens the panel and keeps
+        // it open; real mouse hover still closes it on leaving as before).
+        group.addEventListener('mouseleave', () => {
+            if (document.activeElement !== group) clearActiveStates();
+        });
         // Keyboard parity with hover.
-        path.addEventListener('focus', () => showStateTooltip(path));
-        path.addEventListener('blur', clearActiveStates);
+        group.addEventListener('focus', () => showStateTooltip(group));
+        group.addEventListener('blur', clearActiveStates);
         // Touch: tapping always opens (a tap is preceded by an emulated
         // mouseenter, so a toggle would immediately close it again).
-        path.addEventListener('click', (e) => {
+        group.addEventListener('click', (e) => {
             e.stopPropagation();
-            showStateTooltip(path);
+            showStateTooltip(group);
         });
     });
 }

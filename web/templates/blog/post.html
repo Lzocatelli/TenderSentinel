@@ -51,7 +51,7 @@
             </div>
 
             <!-- Title -->
-            <h1 class="font-headline text-4xl md:text-5xl font-black tracking-tight text-on-surface mb-4 leading-tight">{{ post.title }}</h1>
+            <h1 class="font-headline text-4xl md:text-5xl font-bold tracking-tight text-on-surface mb-4 leading-tight">{{ post.title }}</h1>
 
             <!-- Meta -->
             <div class="flex items-center gap-4 text-on-surface-variant font-label text-sm mb-10 pb-8 border-b border-outline-variant/30">
@@ -107,7 +107,7 @@
                 <!-- CTA Card -->
                 <div class="bg-primary rounded-xl p-6 text-white mb-6">
                     <div class="font-label text-[10px] uppercase tracking-widest text-on-primary-container mb-3">TenderSentinel</div>
-                    <h3 class="font-headline font-black text-lg mb-3 leading-snug">Never miss a federal contract.</h3>
+                    <h3 class="font-headline font-bold text-lg mb-3 leading-snug">Never miss a federal contract.</h3>
                     <p class="text-on-primary-container text-sm mb-5">Get daily alerts for SAM.gov opportunities that match your NAICS codes and keywords.</p>
                     <a href="/signup" class="block text-center w-full py-3 bg-secondary text-white font-headline font-bold rounded hover:bg-secondary-container transition-colors text-sm">
                         Start Free Trial →
@@ -147,7 +147,7 @@
 {% if related %}
 <section class="bg-surface-container-low py-16">
     <div class="max-w-7xl mx-auto px-6">
-        <h2 class="font-headline text-2xl font-black mb-8">Related Articles</h2>
+        <h2 class="font-headline text-2xl font-bold mb-8">Related Articles</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             {% for r in related %}
             <a href="/blog/{{ r.slug }}" class="group bg-white rounded-xl border border-outline-variant/20 overflow-hidden hover:shadow-md hover:border-outline-variant/50 transition-all flex flex-col">
