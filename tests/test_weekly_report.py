@@ -32,8 +32,8 @@ class TestMain(unittest.TestCase):
         self.calls = Mock()
         self.calls.fetch_opportunities.return_value = ["opp"]
         self.calls.save_opportunities.return_value = 1
-        for name in ("fetch_opportunities", "save_opportunities", "dispatch_alerts",
-                     "generate_weekly_report", "send_email"):
+        for name in ("fetch_opportunities", "record_sam_fetch", "save_opportunities",
+                     "dispatch_alerts", "generate_weekly_report", "send_email"):
             self.patch_main(name, getattr(self.calls, name))
         self.patch_main("logger", Mock())
         self.set_today(MONDAY)
@@ -52,7 +52,8 @@ class TestMain(unittest.TestCase):
     def test_monday_runs_report_after_daily_part(self):
         self.assertEqual(main.main(), 0)
         self.assertEqual(self.call_names(), [
-            "fetch_opportunities", "save_opportunities", "dispatch_alerts", "generate_weekly_report",
+            "fetch_opportunities", "record_sam_fetch", "save_opportunities",
+            "dispatch_alerts", "generate_weekly_report",
         ])
 
     def test_other_days_skip_report(self):
@@ -72,6 +73,7 @@ class TestMain(unittest.TestCase):
     def test_report_runs_when_fetch_fails(self):
         self.calls.fetch_opportunities.side_effect = RuntimeError("SAM.gov down")
         self.assertEqual(main.main(), 1)
+        self.calls.record_sam_fetch.assert_not_called()
         self.calls.generate_weekly_report.assert_called_once()
         recipient, subject, body = self.calls.send_email.call_args.args
         self.assertEqual((recipient, subject), ("admin@example.com", "TenderSentinel — Daily job failure"))

@@ -5,7 +5,7 @@ import traceback
 
 from dotenv import load_dotenv
 
-from app.scraper import fetch_opportunities, save_opportunities
+from app.scraper import fetch_opportunities, record_sam_fetch, save_opportunities
 from app.alertas import dispatch_alerts, send_email
 from app.relatorio import generate_weekly_report
 from app.utils import new_york_today
@@ -18,6 +18,7 @@ logger = logging.getLogger("tendersentinel.main")
 def fetch_and_alert():
     logger.info("1. Fetching opportunities from SAM.gov...")
     opportunities = fetch_opportunities()
+    record_sam_fetch()
     saved = save_opportunities(opportunities)
     logger.info(f"{saved} new opportunities saved to database")
 

@@ -64,6 +64,9 @@ conectar = get_connection
 
 def create_tables():
     conn = get_connection()
+    # Save each statement on its own. In one big transaction, an optional step
+    # that fails (e.g. an index over duplicate rows) undid everything before it.
+    conn.autocommit = True
     cur = conn.cursor()
 
     cur.execute("""
@@ -395,7 +398,7 @@ def create_tables():
             logger.warning(f"Index creation failed: {e}")
             conn.rollback()
 
-    # Created last: the rollbacks above would undo it.
+    # ── SAM.gov quota: when "Search now" or the daily job last fetched ──────
     cur.execute("""
         CREATE TABLE IF NOT EXISTS sam_fetch_state (
             id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
@@ -404,8 +407,8 @@ def create_tables():
         );
     """)
 
-    conn.commit()
     cur.close()
+    conn.autocommit = False  # the connection goes back to the shared pool
     release_connection(conn)
     logger.info("Database tables and indexes ready")
 
