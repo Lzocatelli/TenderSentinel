@@ -118,6 +118,7 @@ def create_tables():
         ("clientes", "set_asides", "TEXT[]"),
         ("clientes", "google_id", "TEXT"),
         ("clientes", "oauth_provider", "TEXT"),
+        ("clientes", "relatorio_semanal_em", "DATE"),
     ]
     for table, col, col_type in migrations:
         try:

@@ -1,4 +1,7 @@
+from datetime import datetime
 from urllib.parse import urlsplit
+
+from pytz import timezone
 
 from app.config import PLAN_LIMITS, FREE_KEYWORD_LIMIT
 
@@ -8,6 +11,11 @@ def keyword_limit(plan):
     if not plan:
         return FREE_KEYWORD_LIMIT
     return PLAN_LIMITS.get(plan, FREE_KEYWORD_LIMIT)
+
+
+def new_york_today():
+    """Today's date in New York (the server runs in UTC)."""
+    return datetime.now(timezone("America/New_York")).date()
 
 
 def format_currency(value):

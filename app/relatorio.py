@@ -6,7 +6,7 @@ from app.config import BASE_URL, EMAIL_BANNER
 from app.database import get_connection, release_connection
 from app.alertas import send_email
 from app.score import calculate_score
-from app.utils import format_currency, safe_url
+from app.utils import format_currency, new_york_today, safe_url
 
 logger = logging.getLogger("tendersentinel.relatorio")
 
@@ -113,63 +113,94 @@ def _build_report_email(client_name, opportunities, top5, total_value):
     return body
 
 
-def generate_weekly_report():
-    """Generates and sends the weekly report to Professional and Agency plan clients."""
-    conn = get_connection()
-    cur = conn.cursor()
-
-    seven_days_ago = datetime.now(timezone.utc) - timedelta(days=7)
-
+def _send_client_report(cur, client, since):
+    """Sends one client's report. Returns False if there was nothing to report."""
+    client_id, name, email, keywords = client
     cur.execute("""
-        SELECT id, nome, email, palavras_chave
-        FROM clientes
-        WHERE ativo = TRUE
-          AND plano IN ('profissional', 'agencia')
-    """)
-    clients = cur.fetchall()
+        SELECT l.sam_id, l.orgao, l.objeto, l.valor, l.data_publicacao, l.link, ae.enviado_em
+        FROM alertas_enviados ae
+        JOIN licitacoes l ON l.id = ae.licitacao_id
+        WHERE ae.cliente_id = %s AND ae.enviado_em >= %s
+        ORDER BY ae.enviado_em DESC
+    """, (client_id, since))
+    rows = cur.fetchall()
 
-    for client_id, name, email, keywords in clients:
+    if not rows:
+        return False
+
+    opportunities = []
+    total_value = 0.0
+
+    for row in rows:
+        sam_id, agency, title, value, posted_date, link, _sent_at = row
+        score = calculate_score(title or "", keywords or [], value)
+        opportunities.append({
+            "sam_id": sam_id,
+            "agency": agency,
+            "title": title,
+            "value": value,
+            "posted_date": posted_date,
+            "link": link,
+            "score": score,
+        })
+        if value:
+            try:
+                total_value += float(value)
+            except Exception:
+                pass
+
+    opportunities.sort(key=lambda x: (x["score"], x["value"] or 0), reverse=True)
+    top5 = opportunities[:5]
+
+    body = _build_report_email(name, opportunities, top5, total_value)
+    if not send_email(email, "TenderSentinel — Weekly Opportunities Report", body):
+        raise RuntimeError("send_email reported a failure")
+    return True
+
+
+def generate_weekly_report():
+    """
+    Generates and sends the weekly report to Professional and Agency plan clients.
+
+    Safe to re-run: clients already sent today's report are skipped. Raises at
+    the end if any client failed.
+    """
+    today = new_york_today()
+    seven_days_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    failed = 0
+
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
         cur.execute("""
-            SELECT l.sam_id, l.orgao, l.objeto, l.valor, l.data_publicacao, l.link, ae.enviado_em
-            FROM alertas_enviados ae
-            JOIN licitacoes l ON l.id = ae.licitacao_id
-            WHERE ae.cliente_id = %s AND ae.enviado_em >= %s
-            ORDER BY ae.enviado_em DESC
-        """, (client_id, seven_days_ago))
-        rows = cur.fetchall()
+            SELECT id, nome, email, palavras_chave
+            FROM clientes
+            WHERE ativo = TRUE
+              AND plano IN ('profissional', 'agencia')
+              AND relatorio_semanal_em IS DISTINCT FROM %s
+        """, (today,))
+        clients = cur.fetchall()
 
-        if not rows:
-            continue
+        for client in clients:
+            try:
+                if _send_client_report(cur, client, seven_days_ago):
+                    cur.execute(
+                        "UPDATE clientes SET relatorio_semanal_em = %s WHERE id = %s",
+                        (today, client[0]),
+                    )
+                    # Per client, so a later crash can't cause a second send
+                    conn.commit()
+            except Exception:
+                failed += 1
+                logger.exception(f"Weekly report failed for client {client[0]}")
+                conn.rollback()
 
-        opportunities = []
-        total_value = 0.0
+        cur.close()
+    finally:
+        release_connection(conn)
 
-        for row in rows:
-            sam_id, agency, title, value, posted_date, link, _sent_at = row
-            score = calculate_score(title or "", keywords or [], value)
-            opportunities.append({
-                "sam_id": sam_id,
-                "agency": agency,
-                "title": title,
-                "value": value,
-                "posted_date": posted_date,
-                "link": link,
-                "score": score,
-            })
-            if value:
-                try:
-                    total_value += float(value)
-                except Exception:
-                    pass
-
-        opportunities.sort(key=lambda x: (x["score"], x["value"] or 0), reverse=True)
-        top5 = opportunities[:5]
-
-        body = _build_report_email(name, opportunities, top5, total_value)
-        send_email(email, "TenderSentinel — Weekly Opportunities Report", body)
-
-    cur.close()
-    release_connection(conn)
+    if failed:
+        raise RuntimeError(f"Weekly report failed for {failed} of {len(clients)} clients")
     logger.info("Weekly report generation completed")
 
 
