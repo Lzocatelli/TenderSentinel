@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import hmac
 import html as html_lib
 import io
@@ -24,6 +25,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import (LoginManager, UserMixin, current_user, login_required,
                          login_user, logout_user)
+from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -531,6 +533,116 @@ def login():
             flash("Incorrect email or password.", "erro")
 
     return render_template("login.html")
+
+
+# ── Password reset ───────────────────────────────────────────────────────────
+
+PASSWORD_RESET_MAX_AGE = 3600  # seconds
+
+
+def _reset_serializer():
+    return URLSafeTimedSerializer(app.secret_key, salt="password-reset")
+
+
+def _password_fingerprint(password_hash):
+    """Changes with the password, so a reset link stops working once used."""
+    return hashlib.sha256((password_hash or "").encode()).hexdigest()[:16]
+
+
+def _user_id_from_reset_token(token):
+    """The account a reset link belongs to, or None if it is invalid, expired or used."""
+    try:
+        user_id, fingerprint = _reset_serializer().loads(token, max_age=PASSWORD_RESET_MAX_AGE)
+    except BadData:
+        return None
+
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT senha FROM clientes WHERE id = %s", (user_id,))
+    row = cur.fetchone()
+    cur.close()
+    release_connection(conn)
+    if row and hmac.compare_digest(fingerprint, _password_fingerprint(row[0])):
+        return user_id
+    return None
+
+
+def _send_reset_email(email):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, nome, senha FROM clientes WHERE email = %s", (email,))
+    row = cur.fetchone()
+    cur.close()
+    release_connection(conn)
+    if not row:
+        return
+
+    user_id, name, password_hash = row
+    token = _reset_serializer().dumps([user_id, _password_fingerprint(password_hash)])
+    send_email(email, "Reset your TenderSentinel password", f"""
+    <div style="font-family:Inter,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px">
+        {EMAIL_BANNER}
+        <div style="background:#ffffff;padding:28px 32px;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-radius:0 0 12px 12px">
+            <p>Hi, <strong>{html_lib.escape(name or "")}</strong>!</p>
+            <p>Click below to choose a new password. The link works once and expires in 1 hour.</p>
+            <p><a href="{BASE_URL}/reset-password/{token}"
+               style="display:inline-block;background:#131b2e;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px">
+               Choose a new password
+            </a></p>
+            <p style="color:#64748b;font-size:0.85rem;margin-top:1.5rem">
+                If you didn't request this, just ignore this email. Your password stays the same.
+            </p>
+        </div>
+    </div>
+    """)
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+@limiter.limit("5/minute", methods=["POST"])
+@limiter.limit("5/hour", methods=["POST"],
+               key_func=lambda: request.form.get("email", "").strip().lower())
+def forgot_password():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        # Same answer, equally fast, whether or not the account exists:
+        # otherwise this page would reveal who is a client.
+        threading.Thread(target=_send_reset_email, args=(email,), daemon=True).start()
+        flash("If there is an account with this email, we've sent a link to reset the password.", "sucesso")
+        return redirect(url_for("login"))
+
+    return render_template("recuperar_senha.html", choosing=False)
+
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+@limiter.limit("10/minute")
+def reset_password(token):
+    user_id = _user_id_from_reset_token(token)
+    if user_id is None:
+        flash("This link has expired or was already used. Request a new one.", "erro")
+        return redirect(url_for("forgot_password"))
+
+    if request.method == "POST":
+        new_password = request.form.get("nova_senha", "")
+        if len(new_password) < 8:
+            flash("New password must be at least 8 characters.", "erro")
+        elif new_password != request.form.get("confirmar_senha", ""):
+            flash("Passwords do not match.", "erro")
+        else:
+            conn = get_connection()
+            cur = conn.cursor()
+            cur.execute(
+                "UPDATE clientes SET senha = %s WHERE id = %s",
+                (generate_password_hash(new_password), user_id),
+            )
+            conn.commit()
+            cur.close()
+            release_connection(conn)
+            flash("Password updated. You can sign in now.", "sucesso")
+            return redirect(url_for("login"))
+
+    response = app.make_response(render_template("recuperar_senha.html", choosing=True))
+    response.headers["Referrer-Policy"] = "no-referrer"  # the address holds the token
+    return response
 
 
 @app.route("/logout")
