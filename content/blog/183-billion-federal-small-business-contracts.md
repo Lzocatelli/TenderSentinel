@@ -39,9 +39,9 @@ SAM.gov posts thousands of opportunities every week. Most contractors don't have
 Instead of searching SAM.gov every morning, a monitoring system like TenderSentinel:
 
 1. Scans every new opportunity posted daily
-2. Matches each one against your NAICS codes, set-aside certifications, and keywords
-3. Scores them 0–10 for relevance to your business
-4. Delivers only the top matches to your inbox at 9am
+2. Matches each one against your keywords
+3. Scores the matches 0–10 using your keywords, NAICS codes, and set-aside certifications
+4. Delivers them to your inbox in the morning, best scores first
 
 The result: you see fewer opportunities, but they're the right ones — with enough lead time to respond.
 

@@ -65,7 +65,7 @@
     <div class="mb-8">
         <div class="flex items-center gap-2 mb-2">
             <span class="pulse-dot"></span>
-            <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Live monitoring active</span>
+            <span class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Daily monitoring active</span>
         </div>
         <h1 id="onboarding-welcome" class="font-headline text-3xl font-bold tracking-tight">Hello, {{ cliente.nome.split()[0] }}</h1>
         <p class="text-on-surface-variant font-body text-sm mt-1">
@@ -134,7 +134,7 @@
         <div class="px-6 py-4 border-b border-outline-variant/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h2 id="onboarding-opportunities" class="font-headline font-bold text-lg">Matching Opportunities</h2>
-                <p class="font-label text-xs text-on-surface-variant mt-0.5">Alerts sent daily at 9am EST</p>
+                <p class="font-label text-xs text-on-surface-variant mt-0.5">Alerts sent every morning</p>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
                 {% if cliente.plano_pago %}
@@ -243,7 +243,7 @@
         <div class="px-6 py-16 text-center">
             <span class="material-symbols-outlined text-5xl text-on-surface-variant/40 block mb-4">inbox</span>
             <p class="font-headline font-bold text-on-surface mb-2">No opportunities found yet</p>
-            <p class="font-body text-sm text-on-surface-variant">Alerts run daily at 9am EST. You'll receive an email as soon as a matching contract is posted on SAM.gov.</p>
+            <p class="font-body text-sm text-on-surface-variant">We check SAM.gov every day. When a new contract matches your keywords, you'll get it in the morning email.</p>
         </div>
         {% endif %}
     </div>
@@ -351,7 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {
             selector: 'a[href="/edit-keywords"]',
             title: 'Your keywords',
-            text: 'These are the exact terms we search for in new contracts every day. Click here anytime to add or change them.'
+            text: 'These are the terms we search for in new contracts every day. Click here anytime to add or change them.'
         },
         {
             selector: 'a[href="/edit-profile"]',
@@ -361,7 +361,7 @@ document.addEventListener('DOMContentLoaded', function () {
         {
             selector: '#onboarding-opportunities',
             title: 'Matching opportunities',
-            text: "New contracts that match your profile land here, and we'll also email you every morning at 9am ET."
+            text: "New contracts that match your keywords land here, and we'll also email them to you in the morning."
         }
     ], { storageKey: 'ts_onboarding_v1_{{ cliente.id }}' });
 });

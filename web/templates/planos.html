@@ -89,8 +89,8 @@ body { font-family: 'Inter', sans-serif; }
                         <span>Pipeline dashboard</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-slate-600 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-green-700 text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
-                        <span>Estimated contract value range</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-slate-600 text-base mt-0.5">radio_button_unchecked</span>
+                        <span>Estimated contract value range (coming soon)</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-slate-500 font-body">
                         <span aria-hidden="true" class="material-symbols-outlined text-slate-600 text-base mt-0.5">remove</span>
@@ -107,7 +107,7 @@ body { font-family: 'Inter', sans-serif; }
             <div class="bg-navy rounded-2xl border border-navy p-7 flex flex-col relative shadow-xl scale-[1.02]">
                 <div class="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span class="bg-secondary text-white text-xs font-label font-bold px-3 py-1 rounded-full">
-                        {% if cliente.plano == 'profissional' %}Your plan{% else %}Most popular{% endif %}
+                        {% if cliente.plano == 'profissional' %}Your plan{% else %}Recommended{% endif %}
                     </span>
                 </div>
                 <p class="font-label font-semibold text-white/50 text-sm uppercase tracking-widest mb-2">Professional</p>
@@ -115,7 +115,7 @@ body { font-family: 'Inter', sans-serif; }
                     <span class="font-headline font-bold text-4xl text-white">$179</span>
                     <span class="text-white/60 text-sm font-body">/mo</span>
                 </div>
-                <p class="text-xs text-white/60 font-label mb-5">Full procurement intelligence for serious GovCon competitors</p>
+                <p class="text-xs text-white/60 font-label mb-5">For growing contractors who bid regularly</p>
                 <ul class="space-y-3 mb-8 flex-1">
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
                         <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
@@ -123,15 +123,15 @@ body { font-family: 'Inter', sans-serif; }
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
                         <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
-                        <span><strong>Full 5-factor match scoring</strong> (NAICS, set-aside, keywords, company size fit, past performance)</span>
+                        <span><strong>Full match scoring</strong> (NAICS, set-aside, keywords, past performance)</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
                         <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
                         <span><strong>Auto-classify</strong> opportunities: Go / Consider / Skip</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
-                        <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
-                        <span>Estimated value with <strong>confidence level</strong></span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-white/50 text-base mt-0.5">radio_button_unchecked</span>
+                        <span>Estimated value with confidence level (coming soon)</span>
                     </li>
                     <li class="flex items-start gap-2 text-sm text-white/80 font-body">
                         <span aria-hidden="true" class="material-symbols-outlined text-secondary-fixed-dim text-base mt-0.5" style="font-variation-settings:'FILL' 1,'wght' 400">check_circle</span>
@@ -219,12 +219,12 @@ body { font-family: 'Inter', sans-serif; }
                     </tr>
                     <tr class="border-b border-slate-50">
                         <td class="px-7 py-3">Match scoring</td>
-                        <td class="text-center px-4 py-3">2-factor</td>
-                        <td class="text-center px-4 py-3 bg-navy/5 font-semibold">5-factor</td>
-                        <td class="text-center px-4 py-3 text-slate-500">5-factor + custom</td>
+                        <td class="text-center px-4 py-3">NAICS + set-aside</td>
+                        <td class="text-center px-4 py-3 bg-navy/5 font-semibold">Full</td>
+                        <td class="text-center px-4 py-3 text-slate-500">Full + custom</td>
                     </tr>
                     <tr class="border-b border-slate-50">
-                        <td class="px-7 py-3">Estimated contract value</td>
+                        <td class="px-7 py-3">Estimated contract value (coming soon)</td>
                         <td class="text-center px-4 py-3">Range</td>
                         <td class="text-center px-4 py-3 bg-navy/5 font-semibold">Full + confidence</td>
                         <td class="text-center px-4 py-3 text-slate-500">Full + trends</td>

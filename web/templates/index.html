@@ -12,16 +12,16 @@
 </script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>TenderSentinel | US Procurement Intelligence</title>
-<meta name="description" content="TenderSentinel monitors SAM.gov in real-time and sends personalized alerts scored by NAICS match, set-aside eligibility, and contract value. Never miss a federal contract.">
+<title>TenderSentinel | Federal Contract Alerts for Small Businesses</title>
+<meta name="description" content="TenderSentinel helps small businesses find the federal contracts worth bidding on. We check SAM.gov daily, score each opportunity against your business and email you the matches.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TenderSentinel — Dominate the US Government Contract Market">
-<meta property="og:description" content="AI-powered federal contract monitoring. NAICS matching, set-aside scoring, daily alerts from SAM.gov.">
+<meta property="og:title" content="TenderSentinel — Find the federal contracts worth bidding on">
+<meta property="og:description" content="Daily SAM.gov alerts for small businesses, scored by keywords, NAICS codes and set-asides.">
 <meta property="og:url" content="https://tendersentinel.com">
 <meta property="og:site_name" content="TenderSentinel">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="TenderSentinel — US Procurement Intelligence">
-<meta name="twitter:description" content="Monitor SAM.gov contracts with NAICS scoring and set-aside matching. Start your free trial.">
+<meta name="twitter:title" content="TenderSentinel — Federal Contract Alerts for Small Businesses">
+<meta name="twitter:description" content="Daily SAM.gov alerts, scored against your business. Start your free trial.">
 <link href="{{ url_for('static', filename='favicon.ico') }}" rel="icon" sizes="any"/>
 <link href="{{ url_for('static', filename='img/favicon.png') }}" rel="icon" type="image/png"/>
 <link href="{{ url_for('static', filename='img/apple-touch-icon.png') }}" rel="apple-touch-icon"/>
@@ -176,13 +176,13 @@
     <div class="lg:col-span-7 z-10">
         <div class="reveal inline-flex items-center space-x-2 bg-surface-container-highest/10 px-3 py-1 rounded-full mb-6">
             <span class="pulse-dot"></span>
-            <span class="font-label text-xs uppercase tracking-widest text-on-primary-container">Live Intelligence Feed Active</span>
+            <span class="font-label text-xs uppercase tracking-widest text-on-primary-container">For US small businesses</span>
         </div>
         <h1 class="reveal reveal-delay-1 font-headline text-5xl md:text-7xl font-bold tracking-tighter text-white mb-6 leading-[1.1]">
-            Dominate the <span class="text-secondary-fixed-dim">US Government</span> Contract Market.
+            Find the <span class="text-secondary-fixed-dim">federal contracts</span> worth bidding on.
         </h1>
         <p class="reveal reveal-delay-2 font-body text-lg md:text-xl text-white/90 mb-10 max-w-2xl leading-relaxed">
-            TenderSentinel monitors SAM.gov in real-time and sends personalized alerts scored by NAICS match, set-aside eligibility, and contract value. Never miss a high-value opportunity again.
+            SAM.gov lists thousands of opportunities. TenderSentinel checks it every day, scores the ones that match your keywords and emails them to you in the morning.
         </p>
         <div class="reveal reveal-delay-3 flex flex-col sm:flex-row gap-4">
             <a href="/signup" class="px-8 py-4 bg-secondary text-white font-headline font-bold rounded-lg text-lg flex items-center justify-center gap-2 shadow-xl shadow-secondary/20">
@@ -198,7 +198,7 @@
             <div class="p-6 flex flex-col gap-5">
                 <div class="flex items-center gap-2">
                     <span class="pulse-dot"></span>
-                    <span class="font-label text-[10px] uppercase tracking-widest text-white/60">Live Monitoring Active</span>
+                    <span class="font-label text-[10px] uppercase tracking-widest text-white/60">Daily monitoring active</span>
                 </div>
                 <div>
                     <div class="text-white font-headline font-bold text-xl mb-1">Hello, Alex</div>
@@ -218,7 +218,7 @@
                         <span>Agency / Title</span><span>Posted</span>
                     </div>
                     <div class="flex justify-between items-center gap-3">
-                        <span class="text-white/80 text-[11px] font-body leading-snug">Dept of Defense &mdash; Circuit Card Assembly</span>
+                        <span class="text-white/80 text-[11px] font-body leading-snug">Dept of Defense &mdash; IT Support Services</span>
                         <span class="text-secondary-fixed-dim text-[10px] font-label font-bold shrink-0">View</span>
                     </div>
                 </div>
@@ -234,7 +234,7 @@
 <section class="py-16 bg-surface-container-low border-y border-outline-variant/10">
 <div class="max-w-5xl mx-auto px-6">
     <div class="text-center mb-10 reveal">
-        <h2 class="font-headline text-3xl font-bold tracking-tight mb-3">See it happening live.</h2>
+        <h2 class="font-headline text-3xl font-bold tracking-tight mb-3">Where the opportunities are.</h2>
         <p class="text-on-surface-variant text-lg max-w-2xl mx-auto">
             Every federal opportunity we've tracked, by place of performance.
             <span id="map-total-line" class="block mt-2 font-label text-sm text-on-surface-variant/80"></span>
@@ -276,9 +276,9 @@
 <!-- Trust Bar / Counter -->
 <section class="py-12 bg-surface-container-low border-y border-outline-variant/10">
 <div class="max-w-7xl mx-auto px-6 text-center">
-    <p class="reveal font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant mb-4">Active Contracts on SAM.gov Right Now</p>
+    <p class="reveal font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant mb-4">Open Opportunities We're Tracking</p>
     <p id="contador" class="font-headline text-5xl font-bold tracking-tighter text-secondary">{{ total_hoje }}</p>
-    <p class="reveal reveal-delay-1 font-label text-xs text-on-surface-variant mt-2 uppercase tracking-wider">opportunities monitored automatically</p>
+    <p class="reveal reveal-delay-1 font-label text-xs text-on-surface-variant mt-2 uppercase tracking-wider">from SAM.gov, updated daily</p>
 </div>
 </section>
 
@@ -286,8 +286,8 @@
 <section class="py-24 bg-surface" id="how">
 <div class="max-w-7xl mx-auto px-6">
     <div class="max-w-3xl mb-16 reveal">
-        <h2 class="font-headline text-4xl font-bold tracking-tight mb-4">Precision Procurement.</h2>
-        <p class="text-on-surface-variant text-lg">Our systematic approach eliminates the noise of the public sector, delivering only the contracts that align with your capabilities.</p>
+        <h2 class="font-headline text-4xl font-bold tracking-tight mb-4">Less searching, more bidding.</h2>
+        <p class="text-on-surface-variant text-lg">You tell us what your business does. We go through SAM.gov and send you the opportunities that match.</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
         <div class="group reveal reveal-delay-1">
@@ -295,24 +295,24 @@
                 <span class="material-symbols-outlined text-3xl">radar</span>
             </div>
             <div class="font-label text-secondary font-bold text-sm mb-2">01. MONITOR</div>
-            <h3 class="font-headline text-2xl font-bold mb-3">Real-Time Scanning</h3>
-            <p class="text-on-surface-variant">Continuous aggregation from SAM.gov. We see the RFPs the moment they drop and match them against your profile.</p>
+            <h3 class="font-headline text-2xl font-bold mb-3">Daily Scan</h3>
+            <p class="text-on-surface-variant">Every day we collect the new opportunities on SAM.gov and compare them with your keywords.</p>
         </div>
         <div class="group reveal reveal-delay-2">
             <div class="w-16 h-16 bg-surface-container-high rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-all">
                 <span class="material-symbols-outlined text-3xl">analytics</span>
             </div>
             <div class="font-label text-secondary font-bold text-sm mb-2">02. ANALYZE</div>
-            <h3 class="font-headline text-2xl font-bold mb-3">Smart Scorecarding</h3>
-            <p class="text-on-surface-variant">Every contract is scored 0–10 based on your keywords, NAICS codes, set-aside eligibility, and contract value.</p>
+            <h3 class="font-headline text-2xl font-bold mb-3">Match Score</h3>
+            <p class="text-on-surface-variant">Each match gets a 0–10 score based on your keywords, NAICS codes and set-aside eligibility.</p>
         </div>
         <div class="group reveal reveal-delay-3">
             <div class="w-16 h-16 bg-surface-container-high rounded-lg flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-all">
                 <span class="material-symbols-outlined text-3xl">trophy</span>
             </div>
-            <div class="font-label text-secondary font-bold text-sm mb-2">03. WIN</div>
-            <h3 class="font-headline text-2xl font-bold mb-3">Act Fast</h3>
-            <p class="text-on-surface-variant">Receive instant email alerts with the highest-scored opportunities so you can focus your bid resources where it counts.</p>
+            <div class="font-label text-secondary font-bold text-sm mb-2">03. DECIDE</div>
+            <h3 class="font-headline text-2xl font-bold mb-3">Morning Email</h3>
+            <p class="text-on-surface-variant">You get one email with your new matches, best scores first, so you can decide which ones are worth a bid.</p>
         </div>
     </div>
 </div>
@@ -326,10 +326,10 @@
         <div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-8 flex flex-col gap-8 overflow-hidden border border-outline-variant/10 group reveal">
             <div>
                 <div class="inline-block px-3 py-1 bg-on-tertiary-container/10 rounded-full mb-4">
-                    <span class="font-label text-[10px] text-on-tertiary-container font-bold uppercase tracking-wider">NAICS + Set-Aside Matching</span>
+                    <span class="font-label text-[10px] text-on-tertiary-container font-bold uppercase tracking-wider">NAICS + Set-Aside Scoring</span>
                 </div>
-                <h3 class="font-headline text-3xl font-bold mb-4">Intelligent Opportunity Scoring</h3>
-                <p class="text-on-surface-variant">Our engine scores every contract against your business profile — NAICS codes, set-aside eligibility (SBA, SDVOSB, WOSB, 8a, HUBZone), and contract value — so you always know which opportunities to prioritize.</p>
+                <h3 class="font-headline text-3xl font-bold mb-4">A Score for Every Match</h3>
+                <p class="text-on-surface-variant">We score each match against your business profile: keywords, NAICS codes and set-aside eligibility (SBA, SDVOSB, WOSB, 8(a), HUBZone). You see at a glance which ones to read first.</p>
             </div>
             <div class="bg-surface p-5 rounded-xl shadow-sm border border-outline-variant/10 translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
                 <div class="flex items-center justify-between mb-3">
@@ -350,20 +350,20 @@
         <div class="lg:col-span-4 bg-primary text-white rounded-xl p-8 flex flex-col justify-between border border-primary-container reveal reveal-delay-1">
             <div>
                 <span class="material-symbols-outlined text-4xl mb-6 text-secondary-fixed-dim">notifications_active</span>
-                <h3 class="font-headline text-2xl font-bold mb-4">Real-time Alerts</h3>
-                <p class="text-on-primary-container text-sm">Custom email alerts the second a matching contract is posted on SAM.gov — scored and ready to review.</p>
+                <h3 class="font-headline text-2xl font-bold mb-4">Daily Alerts</h3>
+                <p class="text-on-primary-container text-sm">One email a day with the new opportunities that match your keywords, scored and ready to review.</p>
             </div>
             <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
                 <span class="font-label text-xs uppercase text-white/40">Daily digest</span>
-                <span class="font-label text-xs text-secondary-fixed-dim">9:00 AM EST</span>
+                <span class="font-label text-xs text-secondary-fixed-dim">Every morning</span>
             </div>
         </div>
         <!-- Small card 2 -->
         <div class="lg:col-span-4 bg-surface-container-high rounded-xl p-8 flex flex-col justify-between group reveal reveal-delay-2">
             <div>
                 <span class="material-symbols-outlined text-4xl mb-6 text-primary">manage_search</span>
-                <h3 class="font-headline text-2xl font-bold mb-4">Set-Aside Intelligence</h3>
-                <p class="text-on-surface-variant text-sm">Tell us your certifications — SBA, 8(a), HUBZone, WOSB, SDVOSB — and we'll surface contracts set aside for you first.</p>
+                <h3 class="font-headline text-2xl font-bold mb-4">Set-Aside Scoring</h3>
+                <p class="text-on-surface-variant text-sm">Tell us your certifications — SBA, 8(a), HUBZone, WOSB, SDVOSB — and contracts set aside for businesses like yours score higher.</p>
             </div>
             <div class="mt-8 space-y-2">
                 <div class="h-1 bg-primary/10 w-full rounded-full overflow-hidden"><div class="h-full bg-primary/40 w-[70%]"></div></div>
@@ -374,8 +374,8 @@
         <div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-8 flex flex-col lg:flex-row gap-8 border border-outline-variant/10 reveal reveal-delay-1">
             <div class="flex-1">
                 <span class="material-symbols-outlined text-4xl mb-6 text-secondary">gavel</span>
-                <h3 class="font-headline text-3xl font-bold mb-4">NAICS Code Matching</h3>
-                <p class="text-on-surface-variant">Register your NAICS codes and get exact, industry-group, and sector-level matches. Contracts in your exact classification score 3x higher.</p>
+                <h3 class="font-headline text-3xl font-bold mb-4">NAICS Code Scoring</h3>
+                <p class="text-on-surface-variant">Add your NAICS codes and we compare them at the exact, industry-group and sector level. An exact match scores highest.</p>
             </div>
             <div class="flex-1 bg-surface rounded-lg p-6 flex flex-col justify-center">
                 <div class="space-y-4">
@@ -387,9 +387,9 @@
                         <span class="material-symbols-outlined text-secondary text-xl">check_circle</span>
                         <span class="text-sm font-medium font-label">SDVOSB Set-Aside Eligible</span>
                     </div>
-                    <div class="flex items-center gap-3 opacity-40">
-                        <span class="material-symbols-outlined text-xl">circle</span>
-                        <span class="text-sm font-medium font-label">Past Performance (coming soon)</span>
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary text-xl">check_circle</span>
+                        <span class="text-sm font-medium font-label">Past Performance (Professional plan)</span>
                     </div>
                 </div>
             </div>
@@ -402,7 +402,7 @@
 <section class="py-24 bg-surface" id="planos">
 <div class="max-w-7xl mx-auto px-6">
     <div class="text-center mb-12 reveal">
-        <h2 class="font-headline text-4xl font-bold tracking-tight mb-4">Flexible Intelligence Packages.</h2>
+        <h2 class="font-headline text-4xl font-bold tracking-tight mb-4">Simple plans.</h2>
         <p class="text-on-surface-variant max-w-2xl mx-auto">7-day free trial on all plans. Cancel anytime.</p>
 
         <!-- Billing toggle -->
@@ -433,13 +433,13 @@
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg">check</span>5 keywords monitored</li>
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg">check</span>Daily email alerts</li>
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg">check</span>Opportunity score (0–10)</li>
-                <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg">check</span>NAICS + set-aside matching</li>
+                <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg">check</span>NAICS + set-aside scoring</li>
             </ul>
             <button onclick="subscribe('basico')" class="w-full py-3 bg-white border border-outline-variant text-primary font-headline font-bold rounded hover:bg-surface-container-high transition-colors">Start Free Trial</button>
         </div>
         <!-- Professional -->
         <div class="bg-primary text-white rounded-xl p-8 shadow-2xl relative overflow-hidden transform scale-105 z-10 reveal reveal-delay-2">
-            <div class="absolute top-0 right-0 bg-secondary text-white font-label text-[10px] font-bold py-1 px-4 rounded-bl-lg">MOST POPULAR</div>
+            <div class="absolute top-0 right-0 bg-secondary text-white font-label text-[10px] font-bold py-1 px-4 rounded-bl-lg">RECOMMENDED</div>
             <div class="font-label text-xs uppercase font-bold text-on-primary-container mb-2">Professional</div>
             <div class="mb-6">
                 <span class="font-headline text-4xl font-bold price-display" data-monthly="$179" data-annual="$143">$179</span>
@@ -451,7 +451,7 @@
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-secondary-fixed-dim text-lg">check</span>20 keywords monitored</li>
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-secondary-fixed-dim text-lg">check</span>Daily email alerts</li>
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-secondary-fixed-dim text-lg">check</span>Weekly opportunity report</li>
-                <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-secondary-fixed-dim text-lg">check</span>AI opportunity scoring</li>
+                <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-secondary-fixed-dim text-lg">check</span>Full match scoring, including past performance</li>
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-secondary-fixed-dim text-lg">check</span>Manual search on demand</li>
                 <li class="flex items-start gap-3 text-sm"><span class="material-symbols-outlined text-secondary-fixed-dim text-lg">check</span>CSV export</li>
             </ul>
@@ -464,7 +464,7 @@
             <div class="mb-6">
                 <span class="font-headline text-2xl font-bold text-on-surface-variant">Pricing coming soon</span>
             </div>
-            <p class="text-sm text-on-surface-variant mb-8">Full-suite intelligence for primes and consulting firms.</p>
+            <p class="text-sm text-on-surface-variant mb-8">For consulting firms and teams managing several clients.</p>
             <ul class="space-y-4 mb-8">
                 <li class="flex items-start gap-3 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-outline-variant text-lg">check</span>Unlimited keywords</li>
                 <li class="flex items-start gap-3 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-outline-variant text-lg">check</span>Everything in Professional</li>
@@ -486,19 +486,19 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20 reveal">
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
             <div class="font-headline text-4xl font-bold text-primary mb-1">2,000+</div>
-            <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Active opportunities<br>monitored daily</div>
+            <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Open opportunities<br>tracked</div>
         </div>
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
-            <div class="font-headline text-4xl font-bold text-primary mb-1">50+</div>
-            <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">NAICS sectors<br>covered</div>
+            <div class="font-headline text-4xl font-bold text-primary mb-1">All</div>
+            <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">NAICS industries<br>covered</div>
         </div>
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
             <div class="font-headline text-4xl font-bold text-secondary mb-1">7</div>
             <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Set-aside types<br>scored automatically</div>
         </div>
         <div class="text-center p-6 bg-white rounded-xl border border-outline-variant/10 shadow-sm">
-            <div class="font-headline text-4xl font-bold text-secondary mb-1">9am</div>
-            <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Daily alerts<br>delivered</div>
+            <div class="font-headline text-4xl font-bold text-secondary mb-1">Daily</div>
+            <div class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Email alerts,<br>every morning</div>
         </div>
     </div>
 
@@ -507,15 +507,15 @@
         <div class="max-w-xl">
             <div class="inline-flex items-center gap-2 bg-secondary/20 text-secondary-fixed-dim font-label text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full mb-6">
                 <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
-                Early Access — Limited Spots
+                Early Access
             </div>
-            <h2 class="font-headline text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">Be among the first 100<br>contractors on TenderSentinel.</h2>
-            <p class="text-on-primary-container text-lg">Early members lock in their plan price forever — no price hikes as we grow. We're currently in beta with a small group of federal contractors.</p>
+            <h2 class="font-headline text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">Be one of the first<br>to try TenderSentinel.</h2>
+            <p class="text-on-primary-container text-lg">We're currently in beta with a small group of early users. Try it free for 7 days and see which contracts match your business.</p>
         </div>
         <div class="flex flex-col items-center gap-4 shrink-0">
             <!-- Founder note -->
             <div class="bg-white/10 backdrop-blur rounded-xl p-6 max-w-xs border border-white/10 text-center">
-                <p class="text-white/90 text-sm italic mb-4">"We built TenderSentinel because SAM.gov is painful to use daily. Every feature exists because a contractor asked for it."</p>
+                <p class="text-white/90 text-sm italic mb-4">"We built TenderSentinel because SAM.gov is painful to use daily. Small businesses should spend that time on proposals, not on searching."</p>
                 <div class="font-label text-xs text-on-primary-container uppercase tracking-widest">— The TenderSentinel team</div>
             </div>
             <a href="#planos" class="w-full text-center px-8 py-4 bg-secondary text-white font-headline font-bold rounded-lg hover:bg-secondary-container transition-all shadow-lg">
@@ -562,8 +562,8 @@
 <!-- Newsletter / CTA -->
 <section class="py-24 bg-primary text-white" id="newsletter">
 <div class="max-w-4xl mx-auto px-6 text-center">
-    <h2 class="font-headline text-4xl md:text-5xl font-bold mb-6 tracking-tighter reveal">Weekly Contract Digest — <span class="text-secondary-fixed-dim">free</span></h2>
-    <p class="text-on-primary-container text-lg mb-10 reveal reveal-delay-1">Every Monday at 9am, the best federal opportunities of the week delivered to your inbox.</p>
+    <h2 class="font-headline text-4xl md:text-5xl font-bold mb-6 tracking-tighter reveal">TenderSentinel news — <span class="text-secondary-fixed-dim">free</span></h2>
+    <p class="text-on-primary-container text-lg mb-10 reveal reveal-delay-1">An occasional email about new features, new plans and our federal contracting guides.</p>
     <form method="POST" action="/newsletter/signup" class="reveal reveal-delay-2 flex flex-col sm:flex-row gap-4 justify-center max-w-xl mx-auto">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="text" name="nome" placeholder="Your name" required
@@ -581,7 +581,7 @@
 <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
     <div class="md:col-span-1">
         <div class="text-lg font-bold text-secondary-fixed-dim mb-4 font-headline">TenderSentinel</div>
-        <p class="font-body text-sm font-light text-slate-400 leading-relaxed">AI-powered market intelligence for US federal procurement. Empowering businesses to win government contracts.</p>
+        <p class="font-body text-sm font-light text-slate-400 leading-relaxed">We help small businesses find the federal contracts worth bidding on, every morning.</p>
     </div>
     <div>
         <h3 class="font-headline font-bold text-sm mb-6 uppercase tracking-widest text-slate-400">Product</h3>
@@ -607,7 +607,7 @@
     </div>
 </div>
 <div class="max-w-7xl mx-auto mt-16 pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-    <p class="font-body text-sm font-light text-slate-400">© 2026 TenderSentinel. US Federal Procurement Intelligence. All rights reserved.</p>
+    <p class="font-body text-sm font-light text-slate-400">© 2026 TenderSentinel. All rights reserved.</p>
 </div>
 </footer>
 

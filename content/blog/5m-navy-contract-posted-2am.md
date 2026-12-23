@@ -37,7 +37,7 @@ Here's how TenderSentinel handles this:
 
 1. **You register your profile** — NAICS codes, set-aside certifications, and keywords that describe your work.
 2. **Our engine scans SAM.gov daily** and scores every new opportunity 0–10 against your profile.
-3. **You get a daily email at 9am** with only the contracts that actually fit your business — ranked by relevance.
+3. **You get a daily morning email** with the contracts that match your keywords — ranked by relevance.
 
 No more guessing. No more missed deadlines. No more $500/month tools you barely use.
 
@@ -45,7 +45,7 @@ No more guessing. No more missed deadlines. No more $500/month tools you barely 
 
 When you're not spending 2 hours every morning on SAM.gov, you spend that time on proposals. When you get pre-scored opportunities ranked by fit, your capture rate improves — not because you're working harder, but because you're working on the right contracts.
 
-The $5M Navy contract that closes Thursday? With automated monitoring, you know about it Tuesday morning at 9am — the same time the early-stage primes do.
+The $5M Navy contract that closes Thursday? With automated monitoring, you know about it Tuesday morning.
 
 That's the advantage.
 
