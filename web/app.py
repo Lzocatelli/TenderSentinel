@@ -699,7 +699,7 @@ def dashboard():
 @login_required
 def search_now():
     if not current_user.has_paid_plan:
-        flash("Manual search is available on paid plans. You'll receive automatic alerts at 9am.", "info")
+        flash("Manual search is available on paid plans. You'll receive automatic alerts every morning.", "info")
         return redirect(url_for("dashboard"))
 
     if not current_user.keywords:
@@ -1237,7 +1237,7 @@ def newsletter_confirm(token):
     release_connection(conn)
 
     if updated:
-        flash("Subscription confirmed! You'll receive our weekly digest every Monday.", "sucesso")
+        flash("Subscription confirmed! We'll email you when we have news.", "sucesso")
     else:
         flash("Invalid or expired confirmation link.", "erro")
     return redirect(url_for("index"))
@@ -1718,7 +1718,7 @@ def api_opportunity_score(opp_id):
             score_data["size_fit"] = float(row[4])
             score_data["past_perf"] = float(row[5])
         else:
-            score_data["upgrade_hint"] = "Upgrade to Professional for full 5-factor scoring"
+            score_data["upgrade_hint"] = "Upgrade to Professional for full match scoring"
 
         return jsonify({
             "score": score_data
