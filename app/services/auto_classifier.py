@@ -37,7 +37,11 @@ class AutoClassifier:
 
 def upsert_decision(user_id: int, opportunity_id: int, decision: str,
                     auto_classified: bool = False, notes: str = None):
-    """Insert or update a user decision on an opportunity."""
+    """
+    Insert or update a decision on an opportunity.
+
+    An automatic decision never replaces one the user made.
+    """
     conn = get_connection()
     cur = conn.cursor()
     try:
@@ -58,10 +62,12 @@ def upsert_decision(user_id: int, opportunity_id: int, decision: str,
                 auto_classified = EXCLUDED.auto_classified,
                 notes = COALESCE(EXCLUDED.notes, opportunity_decisions.notes),
                 updated_at = NOW()
+            WHERE opportunity_decisions.auto_classified OR NOT EXCLUDED.auto_classified
         """, (user_id, opportunity_id, decision, auto_classified, notes))
+        saved = cur.rowcount > 0  # 0 when the user's own decision was kept
 
         # Log decision change
-        if old and old[0] != decision:
+        if saved and old and old[0] != decision:
             cur.execute("""
                 INSERT INTO decision_history
                     (user_id, opportunity_id, old_decision, new_decision)
